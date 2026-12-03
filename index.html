@@ -23,7 +23,7 @@ h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;margin:0}
 .hero{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
 .hero h1{font-size:clamp(40px,7vw,68px);line-height:1.05}
 .hero p{font-size:17px;opacity:.9;max-width:30em}
-.heroArt{aspect-ratio:1.15;max-width:420px;justify-self:center;width:100%}.heroArt svg{width:100%;height:100%}
+.heroArt{aspect-ratio:1;max-width:440px;justify-self:center;width:100%}.heroArt svg{width:100%;height:100%}
 @media(max-width:640px){.hero{grid-template-columns:1fr}.heroArt{max-width:340px;margin:auto}}
 main{max-width:1100px;margin:auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:20px}
@@ -62,6 +62,11 @@ label.lb{font:18px Jua,sans-serif;display:block}
 .modal{position:fixed;inset:0;background:rgba(15,25,20,.7);display:grid;place-items:center;padding:16px;z-index:9}
 .modal[hidden]{display:none}
 .sheet{background:var(--card);border-radius:26px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.jar{max-width:420px;margin:8px auto 0}.jar svg{width:100%;display:block}
+.drop{animation:drop .9s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes drop{from{transform:translateY(-140px);opacity:0}60%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.drop{animation:none}}
+.count{font:22px Jua,sans-serif;color:var(--red)}
 .crack{position:relative;width:min(180px,52vw);aspect-ratio:1;margin:10px auto;cursor:pointer}
 .crack .h{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .6s}
 .crack .h svg{width:100%;height:100%}
@@ -91,7 +96,7 @@ a.tinBtn{text-decoration:none;display:block}.banner{margin-top:12px;text-align:c
   <div class="hero">
     <div>
       <h1>쿠키우체국</h1>
-      <p>친구가 직접 꾸며 보낸 쿠키는 12월 25일 0시까지 우체국에 보관돼요. 크리스마스에 쿠키를 깨면 쪽지가 나와요.</p>
+      <p>크리스마스까지 쿠키를 모아두었다가, 12월 25일에 하나씩 깨서 쪽지를 읽을 수 있어요. 연말에 마음을 전해보세요!</p>
       <p class="jua" id="dday" style="font-size:22px;color:var(--gold)"></p>
     </div>
     <div class="heroArt" id="heroArt"></div>
@@ -144,12 +149,38 @@ function cookieSVG(c){
     (ic?`<g fill="${ic}" stroke="${ic}" stroke-width="2" ${R}>${body}</g>`:'')+
     `<g mask="url(#${id})">${DETAIL[c.shape]||''}${spr}</g></svg>`;
 }
+function tinFill(list,newFrom){
+  const cap=15, shown=list.slice(0,cap); let ck='';
+  const rows=[5,4,3,2,1]; let i=0;
+  rows.forEach((n,r)=>{for(let k=0;k<n&&i<shown.length;k++,i++){const c=shown[i],x=150-(n-1)*22+k*44-27,y=96-r*30,a=((c.seed||i*37)%30)-15;
+    ck+=`<g class="${i>=newFrom?'drop':''}" style="animation-delay:${Math.max(0,i-newFrom)*.15}s"><g transform="rotate(${a} ${x+27} ${y+27})"><svg x="${x}" y="${y}" width="54" height="54">${cookieSVG(c)}</svg></g></g>`;}});
+  const more=list.length-cap;
+  return `<svg viewBox="0 0 300 290" role="img" aria-label="쿠키 ${list.length}개가 담긴 쿠키통"><ellipse cx="150" cy="272" rx="128" ry="14" fill="rgba(0,0,0,.18)"/>
+  <ellipse cx="150" cy="150" rx="120" ry="28" fill="#7a1d24"/>${ck}
+  <path d="M30 150A120 28 0 0 0 270 150V248C270 264 216 276 150 276S30 264 30 248Z" fill="#c8323b"/>
+  <path d="M30 176A120 28 0 0 0 270 176M30 236A120 28 0 0 0 270 236" stroke="#f2c14e" stroke-width="5" fill="none"/>
+  <g fill="#fff">${[78,114,150,186,222].map((x,j)=>`<circle cx="${x}" cy="${206+[6,10,11,10,6][j]}" r="5"/>`).join('')}</g>
+  <path d="M30 150A120 28 0 0 0 270 150" stroke="#e45b62" stroke-width="5" fill="none"/>
+  ${list.length?'':'<text x="150" y="140" text-anchor="middle" font-family="Jua" font-size="16" fill="#f6d365">첫 쿠키를 기다리는 중…</text>'}
+  ${more>0?`<g><rect x="218" y="196" width="66" height="34" rx="17" fill="#fff8ec" stroke="#1e4a3b" stroke-width="2"/><text x="251" y="219" text-anchor="middle" font-family="Jua" font-size="16" fill="#c8323b">+${more}개</text></g>`:''}</svg>`;
+}
 function tinSVG(n){
   return `<svg viewBox="0 0 120 105" aria-hidden="true"><ellipse cx="60" cy="97" rx="50" ry="7" fill="rgba(0,0,0,.18)"/><path d="M14 40h92v48c0 7-20 12-46 12S14 95 14 88z" fill="#c8323b"/><path d="M14 52h92M14 78h92" stroke="#f2c14e" stroke-width="3"/><path d="M30 64h6M50 64h6M70 64h6M90 64h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="40" rx="46" ry="11" fill="#7a1d24"/>${n?`<svg x="22" y="8" width="38" height="38">${cookieSVG({shape:'man',icing:'none',seed:3})}</svg><svg x="56" y="12" width="36" height="36">${cookieSVG({shape:'star',icing:'white',sprinkle:'rainbow',seed:9})}</svg>`:''}<ellipse cx="60" cy="40" rx="46" ry="11" fill="none" stroke="#e45b62" stroke-width="2"/></svg>`;
 }
-document.getElementById('heroArt').innerHTML=`<svg viewBox="0 0 300 260"><ellipse cx="150" cy="238" rx="120" ry="14" fill="rgba(0,0,0,.25)"/><path d="M40 110h220v110c0 14-50 26-110 26S40 234 40 220z" fill="#c8323b"/><path d="M40 136h220M40 196h220" stroke="#f2c14e" stroke-width="6"/><g fill="#fff">${[70,110,150,190,230].map(x=>`<circle cx="${x}" cy="166" r="5"/>`).join('')}</g><ellipse cx="150" cy="110" rx="110" ry="26" fill="#7a1d24"/>
-<svg x="74" y="40" width="68" height="68">${cookieSVG({shape:'man',icing:'none',seed:2})}</svg><svg x="122" y="30" width="66" height="66">${cookieSVG({shape:'tree',icing:'green',sprinkle:'pearl',seed:5})}</svg><svg x="172" y="52" width="56" height="56">${cookieSVG({shape:'star',icing:'yellow',sprinkle:'rainbow',seed:11})}</svg>
-<ellipse cx="150" cy="110" rx="110" ry="26" fill="none" stroke="#e45b62" stroke-width="4"/><g transform="rotate(-14 236 196)"><rect x="196" y="176" width="80" height="40" rx="6" fill="#fff8ec" stroke="#1e4a3b" stroke-width="2"/><text x="236" y="201" text-anchor="middle" font-family="Jua" font-size="14" fill="#c8323b">12.25 개봉</text></g></svg>`;
+{const scal=(cx,cy,r,n,a)=>{let d='';for(let k=0;k<=n*2;k++){const t=k/(n*2)*Math.PI*2,rr=r+(k%2?a:-a)*.6;d+=(k?'L':'M')+(cx+rr*Math.cos(t)).toFixed(1)+' '+(cy+rr*Math.sin(t)).toFixed(1)}return d+'Z'};
+const cup=(x,y,r)=>`<path d="${scal(x,y,r,14,3)}" fill="#fffaf2" stroke="#eadcc7" stroke-width="1.2" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r-7}" fill="none" stroke="#efe4d3" stroke-width="1"/>`;
+const ring=[['man','none','none'],['star','yellow','pearl'],['sock','red','snow'],['deer','none','none'],['hat','red','star'],['wreath','green','pearl']];
+let cs=cup(160,170,46)+`<g transform="rotate(-4 160 170)"><svg x="118" y="128" width="84" height="84">${cookieSVG({shape:'tree',icing:'green',sprinkle:'rainbow',seed:5})}</svg></g>`;
+ring.forEach((c,k)=>{const t=(-90+k*60)*Math.PI/180,x=160+92*Math.cos(t),y=170+92*Math.sin(t),a=(k%2?8:-8);
+  cs+=cup(x,y,36)+`<g transform="rotate(${a} ${x} ${y})"><svg x="${x-31}" y="${y-31}" width="62" height="62">${cookieSVG({shape:c[0],icing:c[1],sprinkle:c[2],seed:k*13+3})}</svg></g>`});
+document.getElementById('heroArt').innerHTML=`<svg viewBox="0 0 330 330" role="img" aria-label="쿠키 7개가 담긴 동그란 틴케이스">
+<circle cx="250" cy="70" r="70" fill="#7a1d24"/><circle cx="250" cy="70" r="62" fill="none" stroke="#f2c14e" stroke-width="3"/>
+<ellipse cx="166" cy="312" rx="130" ry="12" fill="rgba(0,0,0,.25)"/>
+<circle cx="160" cy="170" r="152" fill="#c8323b"/><circle cx="160" cy="170" r="143" fill="none" stroke="#f2c14e" stroke-width="4"/>
+<circle cx="160" cy="170" r="136" fill="#9e2530"/>
+<path d="${scal(160,170,130,40,4)}" fill="#f6eddf"/><circle cx="160" cy="170" r="128" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="6"/>
+${cs}
+<g transform="rotate(-12 268 278)"><rect x="226" y="260" width="88" height="38" rx="6" fill="#fff8ec" stroke="#1e4a3b" stroke-width="2"/><text x="270" y="285" text-anchor="middle" font-family="Jua" font-size="15" fill="#c8323b">12.25 개봉</text></g></svg>`;}
 
 const CFG = window.COOKIE_CONFIG || {};
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,9 +224,10 @@ function renderHome(){
       <p class="muted">비밀번호는 12월 25일에 내 틴을 열 때 필요해요. 꼭 기억해 주세요.</p>
     </form>
   </section>
-  ${mine.length?`<section class="card"><h2>내 틴</h2><div class="tins">${mine.map(t=>`<a class="tinBtn" href="?t=${esc(t.id)}">${tinSVG(0)}${esc(t.name)}</a>`).join('')}</div></section>`:''}
+  ${mine.length?`<section class="card"><h2>내 틴</h2><div class="tins">${mine.map(t=>`<a class="tinBtn" href="?t=${esc(t.id)}">${tinSVG(0)}${esc(t.name)}<small data-cnt="${esc(t.id)}">확인 중…</small></a>`).join('')}</div></section>`:''}
   <section class="card demo"><h2>쿠키 깨기 미리 해보기</h2><p class="muted">크리스마스에 이렇게 열려요. 눌러보세요!</p><button class="btn ghost" id="demo">미리 체험하기</button></section>
   ${giftsHTML()}`;
+  app.querySelectorAll('[data-cnt]').forEach(async el=>{try{const r=await rpc('get_tin',{p_id:el.dataset.cnt});el.textContent=r?`쿠키 ${r.cookies.length}개 도착`:'틴을 찾을 수 없어요'}catch(e){el.textContent=''}});
   $('#demo').onclick=()=>openCrack({shape:'deer',icing:'none',sprinkle:'snow',seed:4,from:'쿠키우체국',message:'메리 크리스마스!\n이렇게 친구들이 보낸 쪽지를 하나씩 깨서 읽을 수 있어요 🎄'},true);
   $('#mk').onsubmit=async e=>{e.preventDefault();const name=$('#nm').value.trim(),pin=$('#pin').value.trim();
     if(!/^\d{4}$/.test(pin)) return toast('비밀번호는 숫자 4자리예요');
@@ -207,7 +239,7 @@ function renderHome(){
 }
 
 /* ---------- 틴 ---------- */
-let T=null, opened=null;
+let T=null, opened=null, justSent=false;
 async function loadTin(){
   app.innerHTML='<p class="muted">틴을 찾는 중…</p>';
   try{ T=await rpc('get_tin',{p_id:tinId()}); }catch(err){ app.innerHTML=`<div class="card"><p>${esc(err.message)}</p><a class="btn" href="./">처음으로</a></div>`; return; }
@@ -221,6 +253,9 @@ async function loadTin(){
 function renderTin(){
   const mine=myTins().find(t=>t.id===T.id), isNew=new URLSearchParams(location.search).has('new');
   const list=opened||T.cookies, open=isOpen();
+  const seenKey='cp_seen_'+T.id, seen=store.get(seenKey,null); let newFrom=seen==null?list.length:Math.min(seen,list.length); if(justSent){newFrom=list.length-1;justSent=false}
+  if(mine&&seen!=null&&list.length>seen) toast(`새 쿠키가 ${list.length-seen}개 도착했어요!`);
+  if(mine) store.set(seenKey,list.length);
   const shelf=list.map(c=>`<button class="ck ${opened?(c.opened?'opened':''):'wrapped'}" data-ck="${esc(c.id)}" aria-label="쿠키">${cookieSVG(c)}${opened?esc(c.from):''}</button>`).join('');
   app.innerHTML=`
   ${mine&&isNew?`<section class="card share"><h2>틴이 만들어졌어요!</h2><p>아래 링크를 친구들에게 보내주세요.</p>
@@ -230,7 +265,9 @@ function renderTin(){
     <div class="row" style="justify-content:space-between"><div><h2 class="big">${esc(T.name)}의 쿠키 틴</h2>
     <p class="muted">${list.length?`쿠키 ${list.length}개가 도착했어요.`:'아직 도착한 쿠키가 없어요.'} ${opened?'쿠키를 눌러 깨보세요!':open?'틴 주인은 비밀번호로 열 수 있어요.':'포장은 12월 25일 0시에 풀려요.'}</p></div>
     <span class="stamp">${open?'개봉!':'D-'+dleft()}</span></div>
-    ${list.length?`<div class="shelf">${shelf}</div>`:''}
+    <div class="jar">${tinFill(list,newFrom)}</div>
+    <p style="text-align:center" class="count">쿠키 ${list.length}개</p>
+    ${opened&&list.length?`<p class="muted" style="text-align:center">아래 쿠키를 하나씩 눌러 깨보세요</p><div class="shelf">${shelf}</div>`:''}
     <p class="row" style="margin-top:18px"><button class="btn" id="send">${esc(T.name)}에게 쿠키 보내기</button>
       ${open&&!opened?'<button class="btn ghost" id="own">내 틴 열기</button>':''}
       ${mine&&!isNew?'<button class="btn ghost" id="cp2">링크 복사</button>':''}</p>
@@ -272,7 +309,7 @@ function openDecorator(){
   $('#ms').oninput=e=>{$('#cnt').textContent=e.target.value.length+' / 300'};
   $('#df').onsubmit=async e=>{e.preventDefault();const msg=$('#ms').value.trim();if(!msg)return;$('#go').disabled=true;
     try{await rpc('send_cookie',{p_tin:T.id,p_shape:c.shape,p_icing:c.icing,p_sprinkle:c.sprinkle,p_seed:c.seed,p_from:$('#fr').value.trim(),p_message:msg});
-      T.cookies.push({id:'new'+c.seed,...c});
+      T.cookies.push({id:'new'+c.seed,...c});justSent=true;
       sheet.innerHTML=`<div style="text-align:center"><div class="preview">${cookieSVG(c)}</div><p class="stamp" style="margin-top:16px">쿠키우체국 · 12.25 배달 예정</p><h2 style="margin-top:12px">쿠키를 우체국에 맡겼어요!</h2><p class="muted">${esc(T.name)}님은 크리스마스에 이 쿠키를 깨서 쪽지를 읽게 돼요.</p><p class="row" style="justify-content:center"><button class="btn" id="ok">확인</button><a class="btn ghost" href="./">나도 틴 만들기</a></p></div>`;
       $('#ok').onclick=close; renderTin();
     }catch(err){toast(err.message);$('#go').disabled=false}};
