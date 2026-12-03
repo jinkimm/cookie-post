@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쿠키우체국</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 장난스러운 동네 우체국 창구
+   IDEA: 크리스마스 쿠키 틴 + 우체국 소인
+   PICTURE: 손으로 꾸민 쿠키가 담긴 빨간 틴
+   COLOUR and TYPE: 전나무 초록 바탕, 쿠키 갈색, 산타 빨강 / Jua + Gowun Dodum + Gaegu(쪽지)
+   LAYOUT: 초록 머리띠 위 제목·틴, 아래 창구 카드 한 줄 */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#0f1f19);--ink:light-dark(#2a1d15,#f6efe6);--soft:light-dark(#7a6a5d,#b9ad9f);--card:light-dark(#ffffff,#18302a);--line:light-dark(#eadfd2,#2c4a40);--pine:#1e4a3b;--red:#c8323b;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.top{background:var(--pine);color:#fff7ec;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;inset:auto 0 0;height:14px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,#fff 22px 44px)}
+.hero{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,68px);line-height:1.05}
+.hero p{font-size:17px;opacity:.9;max-width:30em}
+.heroArt{aspect-ratio:1.15;max-width:420px;justify-self:center;width:100%}.heroArt svg{width:100%;height:100%}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.heroArt{max-width:340px;margin:auto}}
+main{max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:20px}
+.card h2{font-size:26px;margin-bottom:8px}
+.muted{color:var(--soft);font-size:14px}
+input,textarea{font:16px "Gowun Dodum",sans-serif;width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;resize:vertical;font-family:Gaegu,cursive;font-size:20px;line-height:1.4}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{font:20px Jua,sans-serif;border:0;border-radius:999px;padding:12px 24px;min-height:48px;background:var(--red);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.tinBtn{border:1.5px solid var(--line);background:var(--bg);color:inherit;border-radius:18px;padding:12px;cursor:pointer;text-align:center;font:18px Jua,sans-serif}
+.tinBtn svg{width:90px;height:80px;display:block;margin:0 auto 4px}
+.tinBtn small{display:block;font:13px "Gowun Dodum";color:var(--soft)}
+.stamp{display:inline-block;border:2px dashed var(--red);color:var(--red);border-radius:50%;padding:10px 14px;font:16px Jua;transform:rotate(-8deg)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:14px;margin-top:16px}
+.ck{border:0;background:transparent;padding:6px;cursor:pointer;color:inherit;font:14px "Gowun Dodum";position:relative}
+.ck svg{width:78%;max-width:76px;display:block;margin:0 auto 4px;aspect-ratio:1;filter:drop-shadow(0 4px 3px rgba(60,30,10,.25))}
+.ck.wrapped svg{filter:blur(2.5px) saturate(.8)}
+.ck.wrapped:before{content:"";position:absolute;inset:4px;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 50%,rgba(255,255,255,.4));border:1px solid rgba(255,255,255,.6);z-index:1}
+.ck.wrapped:after{content:"";position:absolute;left:50%;top:2px;width:26px;height:14px;margin-left:-13px;background:var(--red);border-radius:50% 50% 4px 4px;z-index:2}
+.ck.opened{opacity:.55}
+.big{font-size:clamp(30px,5vw,44px);line-height:1.1}
+.dec{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px}
+@media(max-width:700px){.dec{grid-template-columns:1fr}}
+.preview{background:radial-gradient(circle,#fff3e0,#f3d7b4);border-radius:24px;aspect-ratio:1;display:grid;place-items:center;padding:20%;max-width:260px;margin:auto}
+.preview svg{width:100%;height:100%;filter:drop-shadow(0 8px 6px rgba(60,30,10,.3))}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.opt{border:2px solid var(--line);background:var(--bg);color:inherit;border-radius:14px;min-width:48px;min-height:48px;padding:4px 8px;cursor:pointer;font:14px "Gowun Dodum"}
+.opt[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.opt svg{width:30px;height:30px;display:block;margin:2px auto}
+.sw{width:44px;height:44px;border-radius:50%;padding:0}
+label.lb{font:18px Jua,sans-serif;display:block}
+.modal{position:fixed;inset:0;background:rgba(15,25,20,.7);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);border-radius:26px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.crack{position:relative;width:min(180px,52vw);aspect-ratio:1;margin:10px auto;cursor:pointer}
+.crack .h{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .6s}
+.crack .h svg{width:100%;height:100%}
+.crack .l{clip-path:polygon(0 0,52% 0,45% 18%,56% 36%,44% 55%,55% 75%,47% 100%,0 100%)}
+.crack .r{clip-path:polygon(52% 0,100% 0,100% 100%,47% 100%,55% 75%,44% 55%,56% 36%,45% 18%)}
+.crack.done .l{transform:translate(-38%,8%) rotate(-16deg);opacity:.85}
+.crack.done .r{transform:translate(38%,8%) rotate(16deg);opacity:.85}
+.crack:not(.done){animation:wob 1.6s infinite}
+@keyframes wob{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}}
+.note{font-family:Gaegu,cursive;font-size:22px;line-height:1.45;background:#fffaf0;color:#3a2416;border-radius:6px;padding:18px 20px;box-shadow:0 6px 16px rgba(0,0,0,.18);transform:rotate(-1deg);white-space:pre-wrap;overflow-wrap:anywhere;max-width:460px;margin:0 auto;animation:up .5s ease both}
+.note b{display:block;text-align:right;margin-top:10px}
+@keyframes up{from{opacity:0;transform:translateY(30px) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){.crack:not(.done){animation:none}.crack .h{transition:none}.note{animation:none}}
+.gifts a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pine);color:#fff;border-radius:999px;padding:12px 22px;font:18px Jua;z-index:10}
+.toast[hidden]{display:none}
+a.tinBtn{text-decoration:none;display:block}.banner{margin-top:12px;text-align:center}.banner img{max-width:100%;height:auto}
+.share{border:2px solid var(--gold)}
+.share input{flex:1 1 240px}
+</style>
+<meta name="description" content="친구가 꾸며 보낸 쿠키 속 쪽지를 12월 25일에 깨서 읽어요">
+<meta property="og:title" content="쿠키우체국">
+<meta property="og:description" content="내 쿠키 틴에 쿠키와 쪽지를 보내주세요. 12월 25일에 열려요!">
+</head>
+<body>
+<header class="band top">
+  <div class="hero">
+    <div>
+      <h1>쿠키우체국</h1>
+      <p>친구가 직접 꾸며 보낸 쿠키는 12월 25일 0시까지 우체국에 보관돼요. 크리스마스에 쿠키를 깨면 쪽지가 나와요.</p>
+      <p class="jua" id="dday" style="font-size:22px;color:var(--gold)"></p>
+    </div>
+    <div class="heroArt" id="heroArt"></div>
+  </div>
+</header>
+<main class="band" id="app"><p class="muted">우체국 문 여는 중…</p></main>
+<footer class="band muted" style="text-align:center">쿠키우체국 · 쪽지는 틴 주인만 12월 25일부터 비밀번호로 열 수 있어요</footer>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="config.js"></script>
+<script>
+{
+const SHAPES = [
+ ['man','진저맨'],['star','별'],['sock','양말'],['deer','루돌프'],['hat','산타모자'],['wreath','리스'],['tree','트리']];
+const ICINGS = [['none','아이싱 없음',''],['white','하양','#ffffff'],['pink','분홍','#f7a8c4'],['red','빨강','#e04b4b'],['green','초록','#4fa36c'],['mint','민트','#9adbc5'],['sky','하늘','#9cc8f0'],['yellow','노랑','#f6d365'],['choco','초코','#6b3e26']];
+const SPRINKLES = [['none','없음'],['rainbow','무지개'],['pearl','진주'],['heart','하트'],['star','별'],['snow','눈송이']];
+const starPts=(cx,cy,R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,d=i%2?r:R;return (cx+d*Math.cos(a)).toFixed(1)+','+(cy+d*Math.sin(a)).toFixed(1)}).join(' ');
+const BODY = {
+ man:'<circle cx="50" cy="22" r="15"/><rect x="33" y="32" width="34" height="38" rx="12"/><rect x="12" y="38" width="76" height="15" rx="7.5"/><rect x="33" y="58" width="15" height="34" rx="7.5"/><rect x="52" y="58" width="15" height="34" rx="7.5"/>',
+ star:'<polygon points="'+starPts(50,53,42,23)+'"/>',
+ sock:'<path d="M34 6h32v52c0 6-2 10-7 14L41 87c-9 8-23 6-27-3-3-7 0-13 7-18l13-9z"/>',
+ deer:'<circle cx="50" cy="62" r="27"/><ellipse cx="21" cy="48" rx="11" ry="6.5" transform="rotate(-25 21 48)"/><ellipse cx="79" cy="48" rx="11" ry="6.5" transform="rotate(25 79 48)"/><path d="M32 44C26 32 20 24 12 16l6-5c5 5 8 8 10 11L27 6h7l2 22c1 5 3 10 5 14z"/><path d="M68 44C74 32 80 24 88 16l-6-5c-5 5-8 8-10 11L73 6h-7l-2 22c-1 5-3 10-5 14z"/>',
+ hat:'<path d="M18 74Q26 30 66 16q14-4 18 8-12 12-4 50z"/><circle cx="83" cy="22" r="11"/><rect x="10" y="68" width="80" height="22" rx="11"/>',
+ wreath:'<path fill-rule="evenodd" d="M50 9a41 41 0 1 1 0 82a41 41 0 1 1 0-82zM50 32a18 18 0 1 0 0 36a18 18 0 1 0 0-36z"/>',
+ tree:'<path d="M50 5l22 30h-9l17 24h-10l18 25H12l18-25H20l17-24h-9z"/><rect x="42" y="82" width="16" height="14" rx="3"/>'};
+const DETAIL = {
+ man:'<circle cx="44.5" cy="20" r="2.2" fill="#3a2416"/><circle cx="55.5" cy="20" r="2.2" fill="#3a2416"/><path d="M44 26q6 5 12 0" stroke="#3a2416" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="50" cy="44" r="2.6" fill="#e04b4b"/><circle cx="50" cy="53" r="2.6" fill="#4fa36c"/><path d="M15 42v7M85 42v7M37 86h7M56 86h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+ star:'<circle cx="50" cy="53" r="3" fill="#fff"/>',
+ sock:'<rect x="32" y="5" width="36" height="15" rx="6" fill="#fff"/><path d="M38 34h24M38 44h24" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/>',
+ deer:'<circle cx="41" cy="58" r="2.6" fill="#3a2416"/><circle cx="59" cy="58" r="2.6" fill="#3a2416"/><circle cx="50" cy="72" r="7" fill="#e04b4b"/><circle cx="48" cy="70" r="2" fill="#fff" opacity=".7"/>',
+ hat:'<rect x="10" y="68" width="80" height="22" rx="11" fill="#fff"/><circle cx="83" cy="22" r="11" fill="#fff"/>',
+ wreath:'<path d="M50 84l-12-8v12zM50 84l12-8v12z" fill="#e04b4b"/><circle cx="50" cy="84" r="3" fill="#b8262e"/><circle cx="22" cy="40" r="3" fill="#e04b4b"/><circle cx="78" cy="40" r="3" fill="#e04b4b"/><circle cx="50" cy="16" r="3" fill="#e04b4b"/>',
+ tree:'<polygon points="'+starPts(50,8,7,3)+'" fill="#f6d365"/><circle cx="44" cy="44" r="2.5" fill="#e04b4b"/><circle cx="58" cy="52" r="2.5" fill="#f6d365"/><circle cx="38" cy="70" r="2.5" fill="#9cc8f0"/><circle cx="62" cy="74" r="2.5" fill="#e04b4b"/>'};
+const SPR_COLORS=['#e04b4b','#f6d365','#4fa36c','#9cc8f0','#f7a8c4','#ffffff'];
+const rng=s=>()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
+let uid=0;
+function cookieSVG(c){
+  const id='m'+(++uid), body=BODY[c.shape]||BODY.star, ic=(ICINGS.find(i=>i[0]===c.icing)||ICINGS[0])[2];
+  const T='transform="translate(50 52) scale(.84) translate(-50 -52)"';
+  let spr='';
+  if(c.sprinkle&&c.sprinkle!=='none'){const r=rng(c.seed||7);for(let i=0;i<18;i++){const x=12+r()*76,y=10+r()*82,a=r()*180,col=SPR_COLORS[i%6];
+    spr+= c.sprinkle==='rainbow'?`<rect x="${x}" y="${y}" width="6" height="2.2" rx="1.1" fill="${col}" transform="rotate(${a} ${x} ${y})"/>`
+      : c.sprinkle==='pearl'?`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" stroke="#e9d9c4" stroke-width=".5"/>`
+      : c.sprinkle==='heart'?`<path d="M${x} ${y+2}l-3-3a1.8 1.8 0 0 1 3-2a1.8 1.8 0 0 1 3 2z" fill="${i%2?'#e04b4b':'#f7a8c4'}"/>`
+      : c.sprinkle==='star'?`<polygon points="${starPts(x,y,3,1.3)}" fill="${i%2?'#f6d365':'#fff'}"/>`
+      : `<path d="M${x-2.5} ${y}h5M${x} ${y-2.5}v5M${x-1.8} ${y-1.8}l3.6 3.6M${x+1.8} ${y-1.8}l-3.6 3.6" stroke="#fff" stroke-width=".9"/>`;}}
+  const R='stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"';
+  return `<svg viewBox="-7 -7 114 114" aria-hidden="true"><defs><mask id="${id}"><g fill="#fff" stroke="#fff" stroke-width="2" ${R}>${body}</g></mask></defs>`+
+    `<g fill="#b67b42" stroke="#b67b42" stroke-width="12" ${R}>${body}</g><g fill="#d9a466" stroke="#d9a466" stroke-width="9" ${R}>${body}</g>`+
+    (ic?`<g fill="${ic}" stroke="${ic}" stroke-width="2" ${R}>${body}</g>`:'')+
+    `<g mask="url(#${id})">${DETAIL[c.shape]||''}${spr}</g></svg>`;
+}
+function tinSVG(n){
+  return `<svg viewBox="0 0 120 105" aria-hidden="true"><ellipse cx="60" cy="97" rx="50" ry="7" fill="rgba(0,0,0,.18)"/><path d="M14 40h92v48c0 7-20 12-46 12S14 95 14 88z" fill="#c8323b"/><path d="M14 52h92M14 78h92" stroke="#f2c14e" stroke-width="3"/><path d="M30 64h6M50 64h6M70 64h6M90 64h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="40" rx="46" ry="11" fill="#7a1d24"/>${n?`<svg x="22" y="8" width="38" height="38">${cookieSVG({shape:'man',icing:'none',seed:3})}</svg><svg x="56" y="12" width="36" height="36">${cookieSVG({shape:'star',icing:'white',sprinkle:'rainbow',seed:9})}</svg>`:''}<ellipse cx="60" cy="40" rx="46" ry="11" fill="none" stroke="#e45b62" stroke-width="2"/></svg>`;
+}
+document.getElementById('heroArt').innerHTML=`<svg viewBox="0 0 300 260"><ellipse cx="150" cy="238" rx="120" ry="14" fill="rgba(0,0,0,.25)"/><path d="M40 110h220v110c0 14-50 26-110 26S40 234 40 220z" fill="#c8323b"/><path d="M40 136h220M40 196h220" stroke="#f2c14e" stroke-width="6"/><g fill="#fff">${[70,110,150,190,230].map(x=>`<circle cx="${x}" cy="166" r="5"/>`).join('')}</g><ellipse cx="150" cy="110" rx="110" ry="26" fill="#7a1d24"/>
+<svg x="74" y="40" width="68" height="68">${cookieSVG({shape:'man',icing:'none',seed:2})}</svg><svg x="122" y="30" width="66" height="66">${cookieSVG({shape:'tree',icing:'green',sprinkle:'pearl',seed:5})}</svg><svg x="172" y="52" width="56" height="56">${cookieSVG({shape:'star',icing:'yellow',sprinkle:'rainbow',seed:11})}</svg>
+<ellipse cx="150" cy="110" rx="110" ry="26" fill="none" stroke="#e45b62" stroke-width="4"/><g transform="rotate(-14 236 196)"><rect x="196" y="176" width="80" height="40" rx="6" fill="#fff8ec" stroke="#1e4a3b" stroke-width="2"/><text x="236" y="201" text-anchor="middle" font-family="Jua" font-size="14" fill="#c8323b">12.25 개봉</text></g></svg>`;
+
+const CFG = window.COOKIE_CONFIG || {};
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app'), modal=$('#modal'), sheet=$('#sheet');
+const OPEN_AT = Date.UTC(2026,11,24,15,0,0);
+let skew=0; const now=()=>Date.now()+skew;
+const isOpen=()=>now()>=OPEN_AT, dleft=()=>Math.max(0,Math.ceil((OPEN_AT-now())/864e5));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+async function rpc(fn,args){
+  if(!CFG.supabaseUrl||!CFG.supabaseKey) throw new Error('config.js에 Supabase 주소와 키를 넣어주세요');
+  const h={apikey:CFG.supabaseKey,'Content-Type':'application/json'};
+  if(CFG.supabaseKey.startsWith('eyJ')) h.Authorization='Bearer '+CFG.supabaseKey;
+  const r=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j&&j.message)||'잠시 후 다시 시도해 주세요');
+  return j;
+}
+const tinId=()=>new URLSearchParams(location.search).get('t');
+const shareUrl=id=>location.origin+location.pathname+'?t='+encodeURIComponent(id);
+const myTins=()=>store.get('cp_tins',[]);
+function giftsHTML(){
+  const g=(CFG.gifts||[]).filter(x=>/^https:\/\//.test(x.url||''));
+  if(!g.length&&!CFG.bannerHtml) return '';
+  return `<section class="card gifts"><h2>쿠키와 같이 보내기 좋은 선물</h2>${g.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener sponsored">${esc(x.name)}<span>보러 가기 →</span></a>`).join('')}
+  ${CFG.bannerHtml?`<div class="banner">${CFG.bannerHtml}</div>`:''}
+  <p class="muted">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></section>`;
+}
+function head(){ $('#dday').textContent=isOpen()?'메리 크리스마스! 쿠키를 깨볼 시간이에요':`크리스마스까지 D-${dleft()}`; }
+
+/* ---------- 홈 ---------- */
+function renderHome(){
+  const mine=myTins();
+  app.innerHTML=`
+  <section class="card"><h2>내 쿠키 틴 만들기</h2>
+    <p class="muted">이름이 적힌 쿠키 틴을 만들고 링크를 친구들에게 보내주세요. 친구들은 가입 없이 쿠키를 꾸며 쪽지를 넣을 수 있어요.</p>
+    <form id="mk"><div class="row">
+      <input id="nm" maxlength="12" placeholder="틴에 적을 이름 (예: 진킴)" aria-label="틴에 적을 이름" style="flex:2 1 200px" required>
+      <input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="비밀번호 숫자 4자리" aria-label="비밀번호 숫자 4자리" style="flex:1 1 150px" required>
+      <button class="btn">틴 만들기</button></div>
+      <p class="muted">비밀번호는 12월 25일에 내 틴을 열 때 필요해요. 꼭 기억해 주세요.</p>
+    </form>
+  </section>
+  ${mine.length?`<section class="card"><h2>내 틴</h2><div class="tins">${mine.map(t=>`<a class="tinBtn" href="?t=${esc(t.id)}">${tinSVG(0)}${esc(t.name)}</a>`).join('')}</div></section>`:''}
+  <section class="card demo"><h2>쿠키 깨기 미리 해보기</h2><p class="muted">크리스마스에 이렇게 열려요. 눌러보세요!</p><button class="btn ghost" id="demo">미리 체험하기</button></section>
+  ${giftsHTML()}`;
+  $('#demo').onclick=()=>openCrack({shape:'deer',icing:'none',sprinkle:'snow',seed:4,from:'쿠키우체국',message:'메리 크리스마스!\n이렇게 친구들이 보낸 쪽지를 하나씩 깨서 읽을 수 있어요 🎄'},true);
+  $('#mk').onsubmit=async e=>{e.preventDefault();const name=$('#nm').value.trim(),pin=$('#pin').value.trim();
+    if(!/^\d{4}$/.test(pin)) return toast('비밀번호는 숫자 4자리예요');
+    const b=e.submitter||$('#mk button'); b.disabled=true;
+    try{const id=await rpc('create_tin',{p_name:name,p_pin:pin});
+      const list=myTins().filter(t=>t.id!==id); list.unshift({id,name,pin}); store.set('cp_tins',list);
+      location.href='?t='+encodeURIComponent(id)+'&new=1';
+    }catch(err){toast(err.message);b.disabled=false}};
+}
+
+/* ---------- 틴 ---------- */
+let T=null, opened=null;
+async function loadTin(){
+  app.innerHTML='<p class="muted">틴을 찾는 중…</p>';
+  try{ T=await rpc('get_tin',{p_id:tinId()}); }catch(err){ app.innerHTML=`<div class="card"><p>${esc(err.message)}</p><a class="btn" href="./">처음으로</a></div>`; return; }
+  if(!T){ app.innerHTML='<div class="card"><h2>틴을 찾을 수 없어요</h2><p class="muted">링크를 다시 확인해 주세요.</p><a class="btn" href="./">내 틴 만들기</a></div>'; return; }
+  if(T.now) skew=new Date(T.now).getTime()-Date.now();
+  head();
+  const mine=myTins().find(t=>t.id===T.id);
+  if(mine&&isOpen()&&mine.pin){ try{const r=await rpc('open_tin',{p_id:T.id,p_pin:mine.pin}); if(!r.error) opened=r.cookies;}catch(e){} }
+  renderTin();
+}
+function renderTin(){
+  const mine=myTins().find(t=>t.id===T.id), isNew=new URLSearchParams(location.search).has('new');
+  const list=opened||T.cookies, open=isOpen();
+  const shelf=list.map(c=>`<button class="ck ${opened?(c.opened?'opened':''):'wrapped'}" data-ck="${esc(c.id)}" aria-label="쿠키">${cookieSVG(c)}${opened?esc(c.from):''}</button>`).join('');
+  app.innerHTML=`
+  ${mine&&isNew?`<section class="card share"><h2>틴이 만들어졌어요!</h2><p>아래 링크를 친구들에게 보내주세요.</p>
+    <div class="row"><input readonly value="${esc(shareUrl(T.id))}" id="lnk" aria-label="공유 링크"><button class="btn" id="cp">링크 복사</button>${navigator.share?'<button class="btn ghost" id="sh">공유하기</button>':''}</div>
+    <p class="muted">비밀번호 <b>${esc(mine.pin)}</b> 를 꼭 기억해 주세요. 25일에 다른 기기에서 열 때 필요해요.</p></section>`:''}
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><div><h2 class="big">${esc(T.name)}의 쿠키 틴</h2>
+    <p class="muted">${list.length?`쿠키 ${list.length}개가 도착했어요.`:'아직 도착한 쿠키가 없어요.'} ${opened?'쿠키를 눌러 깨보세요!':open?'틴 주인은 비밀번호로 열 수 있어요.':'포장은 12월 25일 0시에 풀려요.'}</p></div>
+    <span class="stamp">${open?'개봉!':'D-'+dleft()}</span></div>
+    ${list.length?`<div class="shelf">${shelf}</div>`:''}
+    <p class="row" style="margin-top:18px"><button class="btn" id="send">${esc(T.name)}에게 쿠키 보내기</button>
+      ${open&&!opened?'<button class="btn ghost" id="own">내 틴 열기</button>':''}
+      ${mine&&!isNew?'<button class="btn ghost" id="cp2">링크 복사</button>':''}</p>
+  </section>
+  <p style="text-align:center"><a href="./" class="muted">나도 쿠키 틴 만들기 →</a></p>
+  ${giftsHTML()}`;
+  const copy=async()=>{try{await navigator.clipboard.writeText(shareUrl(T.id));toast('링크를 복사했어요')}catch(e){const i=$('#lnk');if(i){i.select();}toast('링크를 길게 눌러 복사해 주세요')}};
+  $('#cp')&&($('#cp').onclick=copy); $('#cp2')&&($('#cp2').onclick=copy);
+  $('#sh')&&($('#sh').onclick=()=>navigator.share({title:'쿠키우체국',text:`${T.name}의 쿠키 틴에 쿠키를 보내주세요 🍪`,url:shareUrl(T.id)}).catch(()=>{}));
+  $('#send').onclick=openDecorator;
+  $('#own')&&($('#own').onclick=askPin);
+  app.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{
+    if(opened){const c=opened.find(x=>x.id===b.dataset.ck); openCrack(c);} else toast(open?'틴 주인만 쪽지를 열 수 있어요':'아직 포장 중이에요! 25일에 만나요');});
+}
+function askPin(){
+  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>내 틴 열기</h2><button class="btn ghost" id="x">닫기</button></div>
+  <form id="pf"><p class="muted">틴을 만들 때 정한 비밀번호 4자리를 넣어주세요.</p><div class="row"><input id="pp" inputmode="numeric" maxlength="4" style="flex:1 1 140px" aria-label="비밀번호" required><button class="btn">열기</button></div></form>`;
+  modal.hidden=false; $('#x').onclick=close; $('#pp').focus();
+  $('#pf').onsubmit=async e=>{e.preventDefault();const pin=$('#pp').value.trim();
+    try{const r=await rpc('open_tin',{p_id:T.id,p_pin:pin}); if(r.error) return toast(r.error);
+      opened=r.cookies; const l=myTins().filter(t=>t.id!==T.id); l.unshift({id:T.id,name:T.name,pin}); store.set('cp_tins',l); close(); renderTin(); toast('틴이 열렸어요!');
+    }catch(err){toast(err.message)}};
+}
+function openDecorator(){
+  const c={shape:'man',icing:'white',sprinkle:'rainbow',seed:Math.floor(Math.random()*1e6)};
+  const opt=(arr,key,fn)=>arr.map(a=>`<button type="button" class="opt ${key==='icing'?'sw':''}" data-k="${key}" data-v="${a[0]}" aria-pressed="${c[key]===a[0]}" aria-label="${a[1]}" title="${a[1]}" ${key==='icing'?`style="background:${a[2]||'repeating-linear-gradient(45deg,#d49a5c 0 6px,#e8c193 6px 12px)'}"`:''}>${fn?fn(a):''}</button>`).join('');
+  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${esc(T.name)}에게 보낼 쿠키 굽기</h2><button class="btn ghost" id="x">닫기</button></div>
+  <form class="dec" id="df"><div><div class="preview" id="pvw"></div></div><div>
+   <label class="lb">쿠키 모양</label><div class="opts">${opt(SHAPES,'shape',a=>cookieSVG({shape:a[0],icing:'none'})+a[1])}</div>
+   <label class="lb">아이싱 색</label><div class="opts">${opt(ICINGS,'icing')}</div>
+   <label class="lb">스프링클</label><div class="opts">${opt(SPRINKLES,'sprinkle',a=>a[1])}</div>
+   <label class="lb" for="fr">보내는 사람</label><input id="fr" maxlength="12" placeholder="이름 또는 별명 (비워두면 익명의 산타)">
+   <label class="lb" for="ms" style="margin-top:12px">쪽지</label><textarea id="ms" maxlength="300" placeholder="크리스마스에 읽을 쪽지를 써주세요" required></textarea>
+   <p class="muted" id="cnt">0 / 300</p><button class="btn" id="go">우체국에 맡기기</button>
+  </div></form>`;
+  const draw=()=>{$('#pvw').innerHTML=cookieSVG(c);sheet.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',c[b.dataset.k]===b.dataset.v))};
+  draw(); modal.hidden=false; $('#x').onclick=close;
+  sheet.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{c[b.dataset.k]=b.dataset.v;if(b.dataset.k==='sprinkle')c.seed=Math.floor(Math.random()*1e6);draw()});
+  $('#ms').oninput=e=>{$('#cnt').textContent=e.target.value.length+' / 300'};
+  $('#df').onsubmit=async e=>{e.preventDefault();const msg=$('#ms').value.trim();if(!msg)return;$('#go').disabled=true;
+    try{await rpc('send_cookie',{p_tin:T.id,p_shape:c.shape,p_icing:c.icing,p_sprinkle:c.sprinkle,p_seed:c.seed,p_from:$('#fr').value.trim(),p_message:msg});
+      T.cookies.push({id:'new'+c.seed,...c});
+      sheet.innerHTML=`<div style="text-align:center"><div class="preview">${cookieSVG(c)}</div><p class="stamp" style="margin-top:16px">쿠키우체국 · 12.25 배달 예정</p><h2 style="margin-top:12px">쿠키를 우체국에 맡겼어요!</h2><p class="muted">${esc(T.name)}님은 크리스마스에 이 쿠키를 깨서 쪽지를 읽게 돼요.</p><p class="row" style="justify-content:center"><button class="btn" id="ok">확인</button><a class="btn ghost" href="./">나도 틴 만들기</a></p></div>`;
+      $('#ok').onclick=close; renderTin();
+    }catch(err){toast(err.message);$('#go').disabled=false}};
+}
+let actx;
+function crunch(){try{actx=actx||new AudioContext();const n=actx.sampleRate*.35,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)*(Math.random()<.3?1:.3)}
+  const s=actx.createBufferSource(),f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.8;s.buffer=b;s.connect(f).connect(actx.destination);s.start()}catch(e){}}
+function openCrack(c,demo){
+  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${esc(c.from)}님이 보낸 쿠키</h2><button class="btn ghost" id="x">닫기</button></div>
+   <div class="crack" id="cr" role="button" tabindex="0" aria-label="쿠키 깨기"><div class="h l">${cookieSVG(c)}</div><div class="h r">${cookieSVG(c)}</div></div>
+   <p class="muted" id="hint" style="text-align:center">${c.opened?'':'쿠키를 톡 눌러 깨보세요'}</p><div id="nt"></div>`;
+  modal.hidden=false; $('#x').onclick=close;
+  const show=()=>{$('#cr').classList.add('done');$('#hint').textContent='';const n=document.createElement('div');n.className='note';n.textContent=c.message;const b=document.createElement('b');b.textContent='- '+c.from;n.append(b);$('#nt').replaceChildren(n)};
+  if(c.opened){show();return}
+  const go=()=>{if($('#cr').classList.contains('done'))return;crunch();show();if(demo)return;c.opened=true;
+    const mine=myTins().find(t=>t.id===T.id); if(mine&&mine.pin) rpc('open_tin',{p_id:T.id,p_pin:mine.pin,p_mark:c.id}).catch(()=>{}); renderTin()};
+  $('#cr').onclick=go; $('#cr').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+}
+function close(){modal.hidden=true;sheet.innerHTML=''}
+modal.onclick=e=>{if(e.target===modal)close()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});
+head();
+tinId()?loadTin():renderHome();
+}
+</script>
+</body>
+</html>
