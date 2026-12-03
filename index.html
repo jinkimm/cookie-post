@@ -205,8 +205,8 @@ const myTins=()=>store.get('cp_tins',[]);
 function giftsHTML(){
   const g=(CFG.gifts||[]).filter(x=>/^https:\/\//.test(x.url||''));
   if(!g.length&&!CFG.bannerHtml) return '';
-  return `<section class="card gifts"><h2>쿠키와 같이 보내기 좋은 선물</h2>${g.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener sponsored">${esc(x.name)}<span>보러 가기 →</span></a>`).join('')}
-  ${CFG.bannerHtml?`<div class="banner"><iframe title="쿠팡 추천 상품" style="width:100%;max-width:680px;height:${Number(CFG.bannerHeight)||150}px;border:0" srcdoc="${esc('<!DOCTYPE html><meta charset=utf-8><base target=_blank><style>body{margin:0;display:flex;justify-content:center}</style>'+CFG.bannerHtml)}"></iframe></div>`:''}
+  return `<section class="card gifts"><h2>${g.length?'쿠키와 같이 보내기 좋은 선물':'쿠팡 추천 상품'}</h2>${g.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener sponsored">${esc(x.name)}<span>보러 가기 →</span></a>`).join('')}
+  ${CFG.bannerHtml?`<div class="banner"><iframe title="쿠팡 추천 상품" style="width:100%;max-width:680px;height:${Number(CFG.bannerHeight)||150}px;border:0" srcdoc="${esc('<!DOCTYPE html><html><head><meta charset=utf-8><base target=_blank><style>body{margin:0}</style></head><body>'+CFG.bannerHtml+'</body></html>')}"></iframe></div>`:''}
   <p class="muted">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></section>`;
 }
 function head(){ $('#dday').textContent=isOpen()?'메리 크리스마스! 쿠키를 깨볼 시간이에요':`크리스마스까지 D-${dleft()}`; }
