@@ -71,6 +71,7 @@ label.lb{font:18px Jua,sans-serif;display:block}
 .who{display:block;font:14px 'Gowun Dodum';overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cta{display:flex;gap:18px;align-items:center;background:#f6e3e2;border:2px dashed var(--rose)}.cta svg{width:96px;flex:none;transform:rotate(-8deg)}.cta h2{color:var(--red)}.cta p{margin:4px 0 14px}.cta .btn{display:inline-block;text-decoration:none}
 @media(max-width:520px){.cta{flex-direction:column;text-align:center}}
+.boxno{font:italic 15px Georgia,serif;color:var(--olive);letter-spacing:1px;margin:0 0 2px}
 .count{font:22px Jua,sans-serif;color:var(--red)}
 .crack{position:relative;width:min(180px,52vw);aspect-ratio:1;margin:10px auto;cursor:pointer}
 .crack .h{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .6s}
@@ -95,7 +96,7 @@ a.tinBtn{text-decoration:none;display:block}.banner{margin-top:12px;text-align:c
 </style>
 <meta name="description" content="친구가 꾸며 보낸 쿠키 속 쪽지를 12월 25일에 깨서 읽어요">
 <meta property="og:title" content="쿠키우체국">
-<meta property="og:description" content="내 쿠키 틴에 쿠키와 쪽지를 보내주세요. 12월 25일에 열려요!">
+<meta property="og:description" content="내 쿠키 사서함에 쿠키와 쪽지를 부쳐주세요. 12월 25일에 열려요!">
 </head>
 <body>
 <header class="band top"><button class="langBtn" id="lang" type="button">English</button>
@@ -226,51 +227,51 @@ const EN_ICING={none:'No icing',white:'White',pink:'Pink',red:'Red',green:'Green
 const EN_SPR={none:'None',rainbow:'Rainbow',pearl:'Pearls',heart:'Hearts',star:'Stars',snow:'Snowflakes'};
 const L={
  ko:{title:'쿠키우체국',tag:'Cookie Post · warm wishes, baked with love',intro:'크리스마스까지 쿠키를 모아두었다가, 12월 25일에 하나씩 깨서 쪽지를 읽을 수 있어요. 연말에 마음을 전해보세요!',
-  dday:d=>`크리스마스까지 D-${d}`,xmas:'메리 크리스마스! 쿠키를 깨볼 시간이에요',footer:'쿠키우체국 · 쪽지는 보내는 순간 잠겨서, 틴 주인 말고는 운영자도 읽을 수 없어요',
-  loading:'우체국 문 여는 중…',make:'내 쿠키 틴 만들기',makeDesc:'이름이 적힌 쿠키 틴을 만들고 링크를 친구들에게 보내주세요. 친구들은 가입 없이 쿠키를 꾸며 쪽지를 넣을 수 있어요.',
-  namePh:'틴에 적을 이름 (예: 진킴)',pwPh:'비밀번호 (6자 이상)',makeBtn:'틴 만들기',pwNote:'비밀번호는 12월 25일에 쪽지를 여는 열쇠예요. 잊어버리면 아무도(운영자도) 열 수 없으니 꼭 기억해 주세요.',
-  myTins:'내 틴',checking:'확인 중…',arrived:n=>`쿠키 ${n}개 도착`,notFound:'틴을 찾을 수 없어요',demoT:'쿠키 깨기 미리 해보기',demoD:'크리스마스에 이렇게 열려요. 눌러보세요!',demoBtn:'미리 체험하기',
-  demoMsg:'메리 크리스마스!\n이렇게 친구들이 보낸 쪽지를 하나씩 깨서 읽을 수 있어요 🎄',pwShort:'비밀번호는 6자 이상으로 정해주세요',pw2Ph:'비밀번호 확인',pwMismatch:'비밀번호가 서로 달라요. 다시 확인해 주세요',making:'틴을 만드는 중…',
-  finding:'틴을 찾는 중…',checkLink:'링크를 다시 확인해 주세요.',home:'처음으로',created:'틴이 만들어졌어요!',sendLink:'아래 링크를 친구들에게 보내주세요.',copy:'링크 복사',share:'공유하기',
-  remember:()=>'비밀번호를 꼭 기억해 주세요. 12월 25일에 다른 기기에서 열 때 필요해요.',tinOf:n=>`${n}의 쿠키 틴`,count:n=>`쿠키 ${n}개`,
-  status:(n,o,op)=>`${n?`쿠키 ${n}개가 도착했어요.`:'아직 도착한 쿠키가 없어요.'} ${o?'쿠키를 눌러 깨보세요!':op?'틴 주인은 비밀번호로 열 수 있어요.':'포장은 12월 25일 0시에 풀려요.'}`,
-  opened:'개봉!',senders:'쿠키를 보내준 사람들',tapCrack:'쿠키를 하나씩 눌러 깨보세요',lockedNote:'쪽지는 12월 25일에 열려요',sendTo:n=>`${n}에게 쿠키 보내기`,saveImg:'📸 인스타용 이미지 저장',
-  openMine:'내 틴 열기',ctaT:'나도 쿠키 틴 만들기',ctaD:'내 이름이 적힌 쿠키 틴을 만들고 친구들에게 쿠키를 받아보세요. 1분이면 돼요!',ctaBtn:'내 쿠키 틴 만들러 가기 →',
-  copied:'링크를 복사했어요',copyManual:'링크를 길게 눌러 복사해 주세요',shareText:n=>`${n}의 쿠키 틴에 쿠키를 보내주세요 🍪`,ownerOnly:'틴 주인만 쪽지를 열 수 있어요',wrapped:'아직 포장 중이에요! 25일에 만나요',
-  hideAsk:'쪽지는 25일에 열려요. 이 쿠키가 불편하면 숨길 수 있어요.',hideAsk2:'이 쿠키를 틴에서 숨길까요?',hideT:'쿠키 숨기기',close:'닫기',fromCookie:n=>`${n}님이 보낸 쿠키`,
-  hideWarn:'숨긴 쿠키는 다시 볼 수 없어요.',pw:'비밀번호',hideBtn:'숨기기',keep:'그대로 두기',hidden:'쿠키를 숨겼어요',openT:'내 틴 열기',openD:'틴을 만들 때 정한 비밀번호를 넣어주세요.',openBtn:'열기',
-  unlocking:'쪽지를 여는 중…',openedToast:'틴이 열렸어요!',bakeFor:n=>`${n}에게 보낼 쿠키 굽기`,shape:'쿠키 모양',icing:'아이싱 색',spr:'스프링클',from:'보내는 사람',
-  fromPh:'이름 또는 별명 (비워두면 익명의 산타)',fromNote:'이름은 쿠키 아래에 바로 보여요. 쪽지는 보내는 순간 잠겨서 25일에 틴 주인만 읽을 수 있어요.',note:'쪽지',notePh:'크리스마스에 읽을 쪽지를 써주세요',
-  drop:'우체국에 맡기기',stamp:'쿠키우체국 · 12.25 배달 예정',sent:'쿠키를 우체국에 맡겼어요!',sentD:n=>`${n}님은 크리스마스에 이 쿠키를 깨서 쪽지를 읽게 돼요.`,ctaShort:'나도 쿠키 틴 만들기 🍪',
+  dday:d=>`크리스마스까지 D-${d}`,xmas:'메리 크리스마스! 쿠키를 깨볼 시간이에요',footer:'쿠키우체국 · 쪽지는 보내는 순간 잠겨서, 사서함 주인 말고는 운영자도 읽을 수 없어요',
+  loading:'우체국 문 여는 중…',make:'내 쿠키 사서함 만들기',makeDesc:'이름이 적힌 쿠키 사서함을 만들고 링크를 친구들에게 보내주세요. 친구들은 가입 없이 쿠키를 꾸며 쪽지를 넣을 수 있어요.',
+  namePh:'사서함에 적을 이름 (예: 진킴)',pwPh:'비밀번호 (6자 이상)',makeBtn:'사서함 만들기',pwNote:'비밀번호는 12월 25일에 쪽지를 여는 열쇠예요. 잊어버리면 아무도(운영자도) 열 수 없으니 꼭 기억해 주세요.',
+  myTins:'내 사서함',checking:'확인 중…',arrived:n=>`쿠키 ${n}개 도착`,notFound:'사서함을 찾을 수 없어요',demoT:'쿠키 깨기 미리 해보기',demoD:'크리스마스에 이렇게 열려요. 눌러보세요!',demoBtn:'미리 체험하기',
+  demoMsg:'메리 크리스마스!\n이렇게 친구들이 보낸 쪽지를 하나씩 깨서 읽을 수 있어요 🎄',pwShort:'비밀번호는 6자 이상으로 정해주세요',pw2Ph:'비밀번호 확인',pwMismatch:'비밀번호가 서로 달라요. 다시 확인해 주세요',making:'사서함을 만드는 중…',
+  finding:'사서함을 찾는 중…',checkLink:'링크를 다시 확인해 주세요.',home:'처음으로',created:'사서함이 만들어졌어요!',sendLink:'아래 링크를 친구들에게 보내주세요.',copy:'링크 복사',share:'공유하기',
+  remember:()=>'비밀번호를 꼭 기억해 주세요. 12월 25일에 다른 기기에서 열 때 필요해요.',tinOf:n=>`${n}의 쿠키 사서함`,boxNo:n=>`사서함 No.${String(n).padStart(3,'0')}`,count:n=>`쿠키 ${n}개`,
+  status:(n,o,op)=>`${n?`쿠키 ${n}개가 도착했어요.`:'아직 도착한 쿠키가 없어요.'} ${o?'쿠키를 눌러 깨보세요!':op?'사서함 주인은 비밀번호로 열 수 있어요.':'포장은 12월 25일 0시에 풀려요.'}`,
+  opened:'개봉!',senders:'쿠키를 보내준 사람들',tapCrack:'쿠키를 하나씩 눌러 깨보세요',lockedNote:'쪽지는 12월 25일에 열려요',sendTo:n=>`${n}에게 쿠키 부치기`,saveImg:'📸 인스타용 이미지 저장',
+  openMine:'내 사서함 열기',ctaT:'나도 쿠키 사서함 만들기',ctaD:'내 이름이 적힌 쿠키 사서함을 만들고 친구들에게 쿠키를 받아보세요. 1분이면 돼요!',ctaBtn:'내 쿠키 사서함 만들러 가기 →',
+  copied:'링크를 복사했어요',copyManual:'링크를 길게 눌러 복사해 주세요',shareText:n=>`${n}의 쿠키 사서함에 쿠키를 보내주세요 🍪`,ownerOnly:'사서함 주인만 쪽지를 열 수 있어요',wrapped:'아직 포장 중이에요! 25일에 만나요',
+  hideAsk:'쪽지는 25일에 열려요. 이 쿠키가 불편하면 숨길 수 있어요.',hideAsk2:'이 쿠키를 사서함에서 숨길까요?',hideT:'쿠키 숨기기',close:'닫기',fromCookie:n=>`${n}님이 보낸 쿠키`,
+  hideWarn:'숨긴 쿠키는 다시 볼 수 없어요.',pw:'비밀번호',hideBtn:'숨기기',keep:'그대로 두기',hidden:'쿠키를 숨겼어요',openT:'내 사서함 열기',openD:'사서함을 만들 때 정한 비밀번호를 넣어주세요.',openBtn:'열기',
+  unlocking:'쪽지를 여는 중…',openedToast:'사서함이 열렸어요!',bakeFor:n=>`${n}에게 부칠 쿠키 굽기`,shape:'쿠키 모양',icing:'아이싱 색',spr:'스프링클',from:'보내는 사람',
+  fromPh:'이름 또는 별명 (비워두면 익명의 산타)',fromNote:'이름은 쿠키 아래에 바로 보여요. 쪽지는 보내는 순간 잠겨서 25일에 사서함 주인만 읽을 수 있어요.',note:'쪽지',notePh:'크리스마스에 읽을 쪽지를 써주세요',
+  drop:'우체국에 맡기기',stamp:'쿠키우체국 · 12.25 배달 예정',sent:'쿠키를 우체국에 맡겼어요!',sentD:n=>`${n}님은 크리스마스에 이 쿠키를 깨서 쪽지를 읽게 돼요.`,ctaShort:'나도 쿠키 사서함 만들기 🍪',
   tap:'쿠키를 톡 눌러 깨보세요',crack:'쿠키 깨기',anon:'익명의 산타',imgMaking:'이미지 만드는 중…',imgSaved:'이미지를 저장했어요!',imgFail:'이미지를 만들지 못했어요. 다시 눌러주세요',
   imgCta:'쿠키를 구워주세요. 🍪',warm:'따뜻한 말로 다시 써주세요 🍪',cantRead:'(이 쪽지는 열 수 없었어요)',newCookies:n=>`새 쿠키가 ${n}개 도착했어요!`,
   gifts:'쿠키와 같이 보내기 좋은 선물',coupang:'쿠팡 추천 상품',see:'보러 가기 →',disclose:'이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
   E_NAME:'이름은 1~12자로 적어주세요',E_NAME_BAD:'다른 이름으로 지어주세요',E_BAD:'따뜻한 이름으로 다시 적어주세요',E_FAST:'쿠키를 너무 빨리 굽고 있어요. 1분 뒤에 다시 보내주세요',
-  E_DAY:'오늘은 쿠키를 충분히 구웠어요. 내일 다시 보내주세요',E_FULL:'이 틴은 쿠키로 가득 찼어요',E_LOCKED:'비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해주세요',E_WRONG:'비밀번호가 맞지 않아요',
-  E_NOT_YET:'쿠키는 12월 25일 0시에 열 수 있어요',E_NOT_FOUND:'틴을 찾을 수 없어요',E_INPUT:'입력이 올바르지 않아요',E_CFG:'config.js에 Supabase 주소와 키를 넣어주세요',E_NET:'잠시 후 다시 시도해 주세요',E_CRYPTO:'이 브라우저에서는 암호화를 쓸 수 없어요. 최신 브라우저로 열어주세요'},
+  E_DAY:'오늘은 쿠키를 충분히 구웠어요. 내일 다시 보내주세요',E_FULL:'이 사서함은 쿠키로 가득 찼어요',E_LOCKED:'비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해주세요',E_WRONG:'비밀번호가 맞지 않아요',
+  E_NOT_YET:'쿠키는 12월 25일 0시에 열 수 있어요',E_NOT_FOUND:'사서함을 찾을 수 없어요',E_INPUT:'입력이 올바르지 않아요',E_CFG:'config.js에 Supabase 주소와 키를 넣어주세요',E_NET:'잠시 후 다시 시도해 주세요',E_CRYPTO:'이 브라우저에서는 암호화를 쓸 수 없어요. 최신 브라우저로 열어주세요'},
  en:{title:'Cookie Post',tag:'쿠키우체국 · warm wishes, baked with love',intro:'Collect cookies until Christmas, then crack them open one by one on December 25 to read the notes inside. Send a little warmth this season!',
-  dday:d=>`${d} ${d===1?'day':'days'} until Christmas`,xmas:'Merry Christmas! Time to crack your cookies',footer:'Cookie Post · Notes are locked the moment they are sent. Only the tin owner can read them — not even the site owner.',
-  loading:'Opening the post office…',make:'Make your cookie tin',makeDesc:'Create a cookie tin with your name and share the link. Friends can decorate a cookie and tuck a note inside — no sign-up needed.',
-  namePh:'Name on your tin (e.g. Jin)',pwPh:'Password (6+ characters)',makeBtn:'Make my tin',pwNote:'Your password is the key to your notes on Dec 25. If you forget it, nobody (not even us) can open them.',
-  myTins:'My tins',checking:'Checking…',arrived:n=>`${n} ${n===1?'cookie':'cookies'} arrived`,notFound:'Tin not found',demoT:'Try cracking a cookie',demoD:'This is how it opens on Christmas. Give it a tap!',demoBtn:'Try it',
-  demoMsg:'Merry Christmas!\nThis is how you’ll crack open the notes your friends send 🎄',pwShort:'Please use at least 6 characters',pw2Ph:'Confirm password',pwMismatch:'Passwords don’t match. Please check again',making:'Making your tin…',
-  finding:'Finding the tin…',checkLink:'Please check the link again.',home:'Home',created:'Your tin is ready!',sendLink:'Send this link to your friends.',copy:'Copy link',share:'Share',
-  remember:()=>'Please remember your password. You’ll need it to open your tin on another device on Dec 25.',tinOf:n=>`${n}’s cookie tin`,count:n=>`${n} ${n===1?'cookie':'cookies'}`,
+  dday:d=>`${d} ${d===1?'day':'days'} until Christmas`,xmas:'Merry Christmas! Time to crack your cookies',footer:'Cookie Post · Notes are locked the moment they are sent. Only the box owner can read them — not even the site owner.',
+  loading:'Opening the post office…',make:'Make your cookie P.O. box',makeDesc:'Create a cookie P.O. box with your name and share the link. Friends can decorate a cookie and tuck a note inside — no sign-up needed.',
+  namePh:'Name on your P.O. box (e.g. Jin)',pwPh:'Password (6+ characters)',makeBtn:'Make my P.O. box',pwNote:'Your password is the key to your notes on Dec 25. If you forget it, nobody (not even us) can open them.',
+  myTins:'My P.O. boxes',checking:'Checking…',arrived:n=>`${n} ${n===1?'cookie':'cookies'} arrived`,notFound:'P.O. box not found',demoT:'Try cracking a cookie',demoD:'This is how it opens on Christmas. Give it a tap!',demoBtn:'Try it',
+  demoMsg:'Merry Christmas!\nThis is how you’ll crack open the notes your friends send 🎄',pwShort:'Please use at least 6 characters',pw2Ph:'Confirm password',pwMismatch:'Passwords don’t match. Please check again',making:'Making your P.O. box…',
+  finding:'Finding the P.O. box…',checkLink:'Please check the link again.',home:'Home',created:'Your P.O. box is ready!',sendLink:'Send this link to your friends.',copy:'Copy link',share:'Share',
+  remember:()=>'Please remember your password. You’ll need it to open your P.O. box on another device on Dec 25.',tinOf:n=>`${n}’s cookie P.O. box`,boxNo:n=>`P.O. Box No.${String(n).padStart(3,'0')}`,count:n=>`${n} ${n===1?'cookie':'cookies'}`,
   status:(n,o,op)=>`${n?`${n} ${n===1?'cookie has':'cookies have'} arrived.`:'No cookies yet.'} ${o?'Tap a cookie to crack it!':op?'The owner can open it with their password.':'They unwrap on Dec 25 at midnight.'}`,
-  opened:'Open!',senders:'Sent by',tapCrack:'Tap each cookie to crack it',lockedNote:'Notes open on December 25',sendTo:n=>`Send ${n} a cookie`,saveImg:'📸 Save image for Instagram',
-  openMine:'Open my tin',ctaT:'Make your own cookie tin',ctaD:'Get your own tin with your name on it and collect cookies from friends. It takes a minute!',ctaBtn:'Make my cookie tin →',
-  copied:'Link copied',copyManual:'Press and hold the link to copy',shareText:n=>`Send a cookie to ${n}’s cookie tin 🍪`,ownerOnly:'Only the tin owner can read the notes',wrapped:'Still wrapped! See you on the 25th',
-  hideAsk:'Notes open on the 25th. You can hide this cookie if it bothers you.',hideAsk2:'Hide this cookie from your tin?',hideT:'Hide cookie',close:'Close',fromCookie:n=>`A cookie from ${n}`,
-  hideWarn:'Hidden cookies can’t be brought back.',pw:'Password',hideBtn:'Hide',keep:'Keep it',hidden:'Cookie hidden',openT:'Open my tin',openD:'Enter the password you chose when you made your tin.',openBtn:'Open',
-  unlocking:'Unlocking your notes…',openedToast:'Your tin is open!',bakeFor:n=>`Bake a cookie for ${n}`,shape:'Shape',icing:'Icing',spr:'Sprinkles',from:'From',
-  fromPh:'Your name or nickname (blank = Secret Santa)',fromNote:'Your name shows under the cookie. The note is locked as soon as you send it — only the owner can read it on Dec 25.',note:'Note',notePh:'Write a note to be read on Christmas',
-  drop:'Drop it in the mail',stamp:'Cookie Post · Delivery on 12.25',sent:'Your cookie is in the mail!',sentD:n=>`${n} will crack it open and read your note on Christmas.`,ctaShort:'Make my own tin 🍪',
+  opened:'Open!',senders:'Sent by',tapCrack:'Tap each cookie to crack it',lockedNote:'Notes open on December 25',sendTo:n=>`Mail ${n} a cookie`,saveImg:'📸 Save image for Instagram',
+  openMine:'Open my P.O. box',ctaT:'Make your own cookie P.O. box',ctaD:'Get your own P.O. box with your name on it and collect cookies from friends. It takes a minute!',ctaBtn:'Make my cookie P.O. box →',
+  copied:'Link copied',copyManual:'Press and hold the link to copy',shareText:n=>`Send a cookie to ${n}’s cookie P.O. box 🍪`,ownerOnly:'Only the box owner can read the notes',wrapped:'Still wrapped! See you on the 25th',
+  hideAsk:'Notes open on the 25th. You can hide this cookie if it bothers you.',hideAsk2:'Hide this cookie from your P.O. box?',hideT:'Hide cookie',close:'Close',fromCookie:n=>`A cookie from ${n}`,
+  hideWarn:'Hidden cookies can’t be brought back.',pw:'Password',hideBtn:'Hide',keep:'Keep it',hidden:'Cookie hidden',openT:'Open my P.O. box',openD:'Enter the password you chose when you made your P.O. box.',openBtn:'Open',
+  unlocking:'Unlocking your notes…',openedToast:'Your P.O. box is open!',bakeFor:n=>`Bake a cookie for ${n}`,shape:'Shape',icing:'Icing',spr:'Sprinkles',from:'From',
+  fromPh:'Your name or nickname (blank = Secret Santa)',fromNote:'Your name shows under the cookie. The note is locked as soon as you send it — only the box owner can read it on Dec 25.',note:'Note',notePh:'Write a note to be read on Christmas',
+  drop:'Drop it in the mail',stamp:'Cookie Post · Delivery on 12.25',sent:'Your cookie is in the mail!',sentD:n=>`${n} will crack it open and read your note on Christmas.`,ctaShort:'Make my own P.O. box 🍪',
   tap:'Tap the cookie to crack it',crack:'Crack the cookie',anon:'Secret Santa',imgMaking:'Making image…',imgSaved:'Image saved!',imgFail:'Couldn’t make the image. Please try again',
   imgCta:'Bake me a cookie. 🍪',warm:'Please keep it kind 🍪',cantRead:'(This note couldn’t be opened)',newCookies:n=>`${n} new ${n===1?'cookie':'cookies'} arrived!`,
   gifts:'',coupang:'',see:'',disclose:'',
   E_NAME:'Name must be 1–12 characters',E_NAME_BAD:'Please choose a different name',E_BAD:'Please use a kind name',E_FAST:'You’re baking too fast! Try again in a minute',
-  E_DAY:'That’s plenty of cookies for today. Come back tomorrow',E_FULL:'This tin is full',E_LOCKED:'Too many wrong tries. Please wait 10 minutes',E_WRONG:'Wrong password',
-  E_NOT_YET:'Cookies open on December 25 at midnight',E_NOT_FOUND:'Tin not found',E_INPUT:'Something’s not right with that input',E_CFG:'Add your Supabase URL and key to config.js',E_NET:'Please try again in a moment',E_CRYPTO:'This browser can’t lock notes. Please use an up-to-date browser'}};
+  E_DAY:'That’s plenty of cookies for today. Come back tomorrow',E_FULL:'This P.O. box is full',E_LOCKED:'Too many wrong tries. Please wait 10 minutes',E_WRONG:'Wrong password',
+  E_NOT_YET:'Cookies open on December 25 at midnight',E_NOT_FOUND:'P.O. box not found',E_INPUT:'Something’s not right with that input',E_CFG:'Add your Supabase URL and key to config.js',E_NET:'Please try again in a moment',E_CRYPTO:'This browser can’t lock notes. Please use an up-to-date browser'}};
 const t=(k,...a)=>{const v=L[LANG][k]??L.ko[k]??k;return typeof v==='function'?v(...a):v};
 const lbl=(kind,a)=>LANG==='en'?({shape:EN_SHAPE,icing:EN_ICING,spr:EN_SPR}[kind][a[0]]):a[1];
 const who=c=>(!c.from||c.from==='🎅'||c.from==='익명의 산타')?t('anon'):c.from;
@@ -282,7 +283,7 @@ function ymd(ms,tz){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-C
 const dleft=(tz=VIEWER_TZ)=>Math.max(0,Math.round((Date.UTC(2026,11,25)-ymd(now(),tz))/864e5));
 const isOpen=()=>T&&T.open_at?now()>=Date.parse(T.open_at):dleft()===0;
 
-/* ---------- 암호화: 쪽지는 보내는 사람 기기에서 잠기고, 틴 주인 비밀번호로만 풀려요 ---------- */
+/* ---------- 암호화: 쪽지는 보내는 사람 기기에서 잠기고, 사서함 주인 비밀번호로만 풀려요 ---------- */
 const enc=new TextEncoder(), dec=new TextDecoder(), SUB=window.crypto&&crypto.subtle;
 const b64=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -361,7 +362,7 @@ function renderHome(){
   ${mine.length?`<section class="card"><h2>${t('myTins')}</h2><div class="tins">${mine.map(x=>`<a class="tinBtn" href="?t=${esc(x.id)}">${tinSVG(0)}${esc(x.name)}<small data-cnt="${esc(x.id)}">${t('checking')}</small></a>`).join('')}</div></section>`:''}
   <section class="card demo"><h2>${t('demoT')}</h2><p class="muted">${t('demoD')}</p><button class="btn ghost" id="demo">${t('demoBtn')}</button></section>
   ${giftsHTML()}`;
-  app.querySelectorAll('[data-cnt]').forEach(async el=>{try{const r=await rpc('get_tin',{p_id:el.dataset.cnt});el.textContent=r?t('arrived',r.cookies.length):t('notFound')}catch(e){el.textContent=''}});
+  app.querySelectorAll('[data-cnt]').forEach(async el=>{try{const r=await rpc('get_tin',{p_id:el.dataset.cnt});el.textContent=r?(r.no?t('boxNo',r.no)+' · ':'')+t('arrived',r.cookies.length):t('notFound')}catch(e){el.textContent=''}});
   if(location.hash==='#make'){setTimeout(()=>{$('#make').scrollIntoView({behavior:'smooth',block:'center'});$('#nm').focus({preventScroll:true})},300)}
   $('#demo').onclick=()=>openCrack({shape:'deer',icing:'none',sprinkle:'snow',seed:4,from:LANG==='ko'?'쿠키우체국':'Cookie Post',message:t('demoMsg')},true);
   $('#mk').onsubmit=async e=>{e.preventDefault();const name=$('#nm').value.trim(),pw=$('#pin').value;
@@ -376,7 +377,7 @@ function renderHome(){
     }catch(err){toast(errText(err));b.disabled=false;b.textContent=t('makeBtn')}};
 }
 
-/* ---------- 틴 ---------- */
+/* ---------- 사서함 ---------- */
 let T=null, opened=null, justSent=false;
 async function tryOpen(pw,mark){
   const r=await rpc('open_tin',{p_id:T.id,p_auth:await authOf(pw,T.salt),p_mark:mark||null});
@@ -405,7 +406,7 @@ function renderTin(){
     <div class="row"><input readonly value="${esc(shareUrl(T.id))}" id="lnk" aria-label="${t('copy')}"><button class="btn" id="cp">${t('copy')}</button>${navigator.share?`<button class="btn ghost" id="sh">${t('share')}</button>`:''}</div>
     <p class="muted">${esc(t('remember',mine.pw))}</p></section>`:''}
   <section class="card">
-    <div class="row" style="justify-content:space-between"><div><h2 class="big">${esc(t('tinOf',T.name))}</h2>
+    <div class="row" style="justify-content:space-between"><div>${T.no?`<p class="boxno">${t('boxNo',T.no)}</p>`:''}<h2 class="big">${esc(t('tinOf',T.name))}</h2>
     <p class="muted">${t('status',list.length,!!opened,open)}</p></div>
     <span class="stamp">${open?t('opened'):'D-'+d}</span></div>
     <div class="jar">${tinFill(list,newFrom)}</div>
@@ -435,7 +436,7 @@ async function saveStory(){
     const x=cv.getContext('2d');
     try{await Promise.all([document.fonts.load('80px Jua'),document.fonts.load('40px "Gowun Dodum"')])}catch(e){}
     {const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#efe8de');g.addColorStop(1,'#e8dfd2');x.fillStyle=g;x.fillRect(0,0,W,H);}
-    x.textAlign='center'; x.fillStyle='#4e5341'; x.font='44px Jua'; x.fillText(t('title'),W/2,140);
+    x.textAlign='center'; x.fillStyle='#4e5341'; x.font='44px Jua'; x.fillText(T.no?t('title')+' · '+t('boxNo',T.no):t('title'),W/2,140,W-120);
     x.fillStyle='#a8322d'; x.font='96px Jua'; x.fillText(t('tinOf',T.name),W/2,270,W-120);
     x.font='52px Jua'; x.fillStyle='#3b2f33';
     x.fillText(isOpen()?t('count',list.length):`${t('count',list.length)} · D-${dleft(T.tz)}`,W/2,370,W-120);
