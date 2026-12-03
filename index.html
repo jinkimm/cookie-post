@@ -69,6 +69,8 @@ label.lb{font:18px Jua,sans-serif;display:block}
 @keyframes drop{from{transform:translateY(-140px);opacity:0}60%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.drop{animation:none}}
 .who{display:block;font:14px 'Gowun Dodum';overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cta{display:flex;gap:18px;align-items:center;background:#f6e3e2;border:2px dashed var(--rose)}.cta svg{width:96px;flex:none;transform:rotate(-8deg)}.cta h2{color:var(--red)}.cta p{margin:4px 0 14px}.cta .btn{display:inline-block;text-decoration:none}
+@media(max-width:520px){.cta{flex-direction:column;text-align:center}}
 .count{font:22px Jua,sans-serif;color:var(--red)}
 .crack{position:relative;width:min(180px,52vw);aspect-ratio:1;margin:10px auto;cursor:pointer}
 .crack .h{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .6s}
@@ -84,10 +86,11 @@ label.lb{font:18px Jua,sans-serif;display:block}
 @keyframes up{from{opacity:0;transform:translateY(30px) rotate(-1deg)}}
 @media(prefers-reduced-motion:reduce){.crack:not(.done){animation:none}.crack .h{transition:none}.note{animation:none}}
 .gifts a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;margin-top:8px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pine);color:#fff;border-radius:999px;padding:12px 22px;font:18px Jua;z-index:10}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--olive);color:#fff;border-radius:999px;padding:12px 22px;max-width:90vw;text-align:center;font:18px Jua;z-index:10}
 .toast[hidden]{display:none}
 a.tinBtn{text-decoration:none;display:block}.banner{margin-top:12px;text-align:center}.banner img{max-width:100%;height:auto}
 .share{border:2px solid var(--gold)}
+.langBtn{position:absolute;top:14px;right:max(5vw,16px);z-index:2;font:15px "Gowun Dodum",sans-serif;background:rgba(255,255,255,.7);color:var(--olive);border:1.5px solid var(--olive);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
 .share input{flex:1 1 240px}
 </style>
 <meta name="description" content="친구가 꾸며 보낸 쿠키 속 쪽지를 12월 25일에 깨서 읽어요">
@@ -95,19 +98,19 @@ a.tinBtn{text-decoration:none;display:block}.banner{margin-top:12px;text-align:c
 <meta property="og:description" content="내 쿠키 틴에 쿠키와 쪽지를 보내주세요. 12월 25일에 열려요!">
 </head>
 <body>
-<header class="band top">
+<header class="band top"><button class="langBtn" id="lang" type="button">English</button>
   <div class="hero">
     <div>
-      <h1>쿠키우체국</h1>
-      <p class="en">Cookie Post · warm wishes, baked with love</p>
-      <p>크리스마스까지 쿠키를 모아두었다가, 12월 25일에 하나씩 깨서 쪽지를 읽을 수 있어요. 연말에 마음을 전해보세요!</p>
+      <h1 id="h1">쿠키우체국</h1>
+      <p class="en" id="tag">Cookie Post · warm wishes, baked with love</p>
+      <p id="intro">크리스마스까지 쿠키를 모아두었다가, 12월 25일에 하나씩 깨서 쪽지를 읽을 수 있어요. 연말에 마음을 전해보세요!</p>
       <p class="jua" id="dday" style="font-size:22px;color:var(--olive)"></p>
     </div>
     <div class="heroArt" id="heroArt"></div>
   </div>
 </header>
 <main class="band" id="app"><p class="muted">우체국 문 여는 중…</p></main>
-<footer class="band muted" style="text-align:center">쿠키우체국 · 쪽지는 틴 주인만 12월 25일부터 비밀번호로 열 수 있어요</footer>
+<footer class="band muted" style="text-align:center" id="foot"></footer>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script src="config.js"></script>
@@ -214,188 +217,303 @@ document.getElementById('heroArt').innerHTML=houseSVG([['man','none','none'],['s
 const CFG = window.COOKIE_CONFIG || {};
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app'), modal=$('#modal'), sheet=$('#sheet');
-const OPEN_AT = Date.UTC(2026,11,24,15,0,0);
-let skew=0; const now=()=>Date.now()+skew;
-const isOpen=()=>now()>=OPEN_AT, dleft=()=>{const k=new Date(now()+9*36e5);return Math.max(0,Math.round((Date.UTC(2026,11,25)-Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()))/864e5))};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+
+/* ---------- 언어 ---------- */
+let LANG=store.get('cp_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
+const EN_SHAPE={man:'Gingerbread',star:'Star',sock:'Stocking',deer:'Reindeer',hat:'Santa hat',wreath:'Wreath',tree:'Tree'};
+const EN_ICING={none:'No icing',white:'White',pink:'Pink',red:'Red',green:'Green',mint:'Mint',sky:'Sky blue',yellow:'Yellow',choco:'Chocolate'};
+const EN_SPR={none:'None',rainbow:'Rainbow',pearl:'Pearls',heart:'Hearts',star:'Stars',snow:'Snowflakes'};
+const L={
+ ko:{title:'쿠키우체국',tag:'Cookie Post · warm wishes, baked with love',intro:'크리스마스까지 쿠키를 모아두었다가, 12월 25일에 하나씩 깨서 쪽지를 읽을 수 있어요. 연말에 마음을 전해보세요!',
+  dday:d=>`크리스마스까지 D-${d}`,xmas:'메리 크리스마스! 쿠키를 깨볼 시간이에요',footer:'쿠키우체국 · 쪽지는 보내는 순간 잠겨서, 틴 주인 말고는 운영자도 읽을 수 없어요',
+  loading:'우체국 문 여는 중…',make:'내 쿠키 틴 만들기',makeDesc:'이름이 적힌 쿠키 틴을 만들고 링크를 친구들에게 보내주세요. 친구들은 가입 없이 쿠키를 꾸며 쪽지를 넣을 수 있어요.',
+  namePh:'틴에 적을 이름 (예: 진킴)',pwPh:'비밀번호 (6자 이상)',makeBtn:'틴 만들기',pwNote:'비밀번호는 12월 25일에 쪽지를 여는 열쇠예요. 잊어버리면 아무도(운영자도) 열 수 없으니 꼭 기억해 주세요.',
+  myTins:'내 틴',checking:'확인 중…',arrived:n=>`쿠키 ${n}개 도착`,notFound:'틴을 찾을 수 없어요',demoT:'쿠키 깨기 미리 해보기',demoD:'크리스마스에 이렇게 열려요. 눌러보세요!',demoBtn:'미리 체험하기',
+  demoMsg:'메리 크리스마스!\n이렇게 친구들이 보낸 쪽지를 하나씩 깨서 읽을 수 있어요 🎄',pwShort:'비밀번호는 6자 이상으로 정해주세요',pw2Ph:'비밀번호 확인',pwMismatch:'비밀번호가 서로 달라요. 다시 확인해 주세요',making:'틴을 만드는 중…',
+  finding:'틴을 찾는 중…',checkLink:'링크를 다시 확인해 주세요.',home:'처음으로',created:'틴이 만들어졌어요!',sendLink:'아래 링크를 친구들에게 보내주세요.',copy:'링크 복사',share:'공유하기',
+  remember:()=>'비밀번호를 꼭 기억해 주세요. 12월 25일에 다른 기기에서 열 때 필요해요.',tinOf:n=>`${n}의 쿠키 틴`,count:n=>`쿠키 ${n}개`,
+  status:(n,o,op)=>`${n?`쿠키 ${n}개가 도착했어요.`:'아직 도착한 쿠키가 없어요.'} ${o?'쿠키를 눌러 깨보세요!':op?'틴 주인은 비밀번호로 열 수 있어요.':'포장은 12월 25일 0시에 풀려요.'}`,
+  opened:'개봉!',senders:'쿠키를 보내준 사람들',tapCrack:'쿠키를 하나씩 눌러 깨보세요',lockedNote:'쪽지는 12월 25일에 열려요',sendTo:n=>`${n}에게 쿠키 보내기`,saveImg:'📸 인스타용 이미지 저장',
+  openMine:'내 틴 열기',ctaT:'나도 쿠키 틴 만들기',ctaD:'내 이름이 적힌 쿠키 틴을 만들고 친구들에게 쿠키를 받아보세요. 1분이면 돼요!',ctaBtn:'내 쿠키 틴 만들러 가기 →',
+  copied:'링크를 복사했어요',copyManual:'링크를 길게 눌러 복사해 주세요',shareText:n=>`${n}의 쿠키 틴에 쿠키를 보내주세요 🍪`,ownerOnly:'틴 주인만 쪽지를 열 수 있어요',wrapped:'아직 포장 중이에요! 25일에 만나요',
+  hideAsk:'쪽지는 25일에 열려요. 이 쿠키가 불편하면 숨길 수 있어요.',hideAsk2:'이 쿠키를 틴에서 숨길까요?',hideT:'쿠키 숨기기',close:'닫기',fromCookie:n=>`${n}님이 보낸 쿠키`,
+  hideWarn:'숨긴 쿠키는 다시 볼 수 없어요.',pw:'비밀번호',hideBtn:'숨기기',keep:'그대로 두기',hidden:'쿠키를 숨겼어요',openT:'내 틴 열기',openD:'틴을 만들 때 정한 비밀번호를 넣어주세요.',openBtn:'열기',
+  unlocking:'쪽지를 여는 중…',openedToast:'틴이 열렸어요!',bakeFor:n=>`${n}에게 보낼 쿠키 굽기`,shape:'쿠키 모양',icing:'아이싱 색',spr:'스프링클',from:'보내는 사람',
+  fromPh:'이름 또는 별명 (비워두면 익명의 산타)',fromNote:'이름은 쿠키 아래에 바로 보여요. 쪽지는 보내는 순간 잠겨서 25일에 틴 주인만 읽을 수 있어요.',note:'쪽지',notePh:'크리스마스에 읽을 쪽지를 써주세요',
+  drop:'우체국에 맡기기',stamp:'쿠키우체국 · 12.25 배달 예정',sent:'쿠키를 우체국에 맡겼어요!',sentD:n=>`${n}님은 크리스마스에 이 쿠키를 깨서 쪽지를 읽게 돼요.`,ctaShort:'나도 쿠키 틴 만들기 🍪',
+  tap:'쿠키를 톡 눌러 깨보세요',crack:'쿠키 깨기',anon:'익명의 산타',imgMaking:'이미지 만드는 중…',imgSaved:'이미지를 저장했어요!',imgFail:'이미지를 만들지 못했어요. 다시 눌러주세요',
+  imgCta:'쿠키를 구워주세요. 🍪',warm:'따뜻한 말로 다시 써주세요 🍪',cantRead:'(이 쪽지는 열 수 없었어요)',newCookies:n=>`새 쿠키가 ${n}개 도착했어요!`,
+  gifts:'쿠키와 같이 보내기 좋은 선물',coupang:'쿠팡 추천 상품',see:'보러 가기 →',disclose:'이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
+  E_NAME:'이름은 1~12자로 적어주세요',E_NAME_BAD:'다른 이름으로 지어주세요',E_BAD:'따뜻한 이름으로 다시 적어주세요',E_FAST:'쿠키를 너무 빨리 굽고 있어요. 1분 뒤에 다시 보내주세요',
+  E_DAY:'오늘은 쿠키를 충분히 구웠어요. 내일 다시 보내주세요',E_FULL:'이 틴은 쿠키로 가득 찼어요',E_LOCKED:'비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해주세요',E_WRONG:'비밀번호가 맞지 않아요',
+  E_NOT_YET:'쿠키는 12월 25일 0시에 열 수 있어요',E_NOT_FOUND:'틴을 찾을 수 없어요',E_INPUT:'입력이 올바르지 않아요',E_CFG:'config.js에 Supabase 주소와 키를 넣어주세요',E_NET:'잠시 후 다시 시도해 주세요',E_CRYPTO:'이 브라우저에서는 암호화를 쓸 수 없어요. 최신 브라우저로 열어주세요'},
+ en:{title:'Cookie Post',tag:'쿠키우체국 · warm wishes, baked with love',intro:'Collect cookies until Christmas, then crack them open one by one on December 25 to read the notes inside. Send a little warmth this season!',
+  dday:d=>`${d} ${d===1?'day':'days'} until Christmas`,xmas:'Merry Christmas! Time to crack your cookies',footer:'Cookie Post · Notes are locked the moment they are sent. Only the tin owner can read them — not even the site owner.',
+  loading:'Opening the post office…',make:'Make your cookie tin',makeDesc:'Create a cookie tin with your name and share the link. Friends can decorate a cookie and tuck a note inside — no sign-up needed.',
+  namePh:'Name on your tin (e.g. Jin)',pwPh:'Password (6+ characters)',makeBtn:'Make my tin',pwNote:'Your password is the key to your notes on Dec 25. If you forget it, nobody (not even us) can open them.',
+  myTins:'My tins',checking:'Checking…',arrived:n=>`${n} ${n===1?'cookie':'cookies'} arrived`,notFound:'Tin not found',demoT:'Try cracking a cookie',demoD:'This is how it opens on Christmas. Give it a tap!',demoBtn:'Try it',
+  demoMsg:'Merry Christmas!\nThis is how you’ll crack open the notes your friends send 🎄',pwShort:'Please use at least 6 characters',pw2Ph:'Confirm password',pwMismatch:'Passwords don’t match. Please check again',making:'Making your tin…',
+  finding:'Finding the tin…',checkLink:'Please check the link again.',home:'Home',created:'Your tin is ready!',sendLink:'Send this link to your friends.',copy:'Copy link',share:'Share',
+  remember:()=>'Please remember your password. You’ll need it to open your tin on another device on Dec 25.',tinOf:n=>`${n}’s cookie tin`,count:n=>`${n} ${n===1?'cookie':'cookies'}`,
+  status:(n,o,op)=>`${n?`${n} ${n===1?'cookie has':'cookies have'} arrived.`:'No cookies yet.'} ${o?'Tap a cookie to crack it!':op?'The owner can open it with their password.':'They unwrap on Dec 25 at midnight.'}`,
+  opened:'Open!',senders:'Sent by',tapCrack:'Tap each cookie to crack it',lockedNote:'Notes open on December 25',sendTo:n=>`Send ${n} a cookie`,saveImg:'📸 Save image for Instagram',
+  openMine:'Open my tin',ctaT:'Make your own cookie tin',ctaD:'Get your own tin with your name on it and collect cookies from friends. It takes a minute!',ctaBtn:'Make my cookie tin →',
+  copied:'Link copied',copyManual:'Press and hold the link to copy',shareText:n=>`Send a cookie to ${n}’s cookie tin 🍪`,ownerOnly:'Only the tin owner can read the notes',wrapped:'Still wrapped! See you on the 25th',
+  hideAsk:'Notes open on the 25th. You can hide this cookie if it bothers you.',hideAsk2:'Hide this cookie from your tin?',hideT:'Hide cookie',close:'Close',fromCookie:n=>`A cookie from ${n}`,
+  hideWarn:'Hidden cookies can’t be brought back.',pw:'Password',hideBtn:'Hide',keep:'Keep it',hidden:'Cookie hidden',openT:'Open my tin',openD:'Enter the password you chose when you made your tin.',openBtn:'Open',
+  unlocking:'Unlocking your notes…',openedToast:'Your tin is open!',bakeFor:n=>`Bake a cookie for ${n}`,shape:'Shape',icing:'Icing',spr:'Sprinkles',from:'From',
+  fromPh:'Your name or nickname (blank = Secret Santa)',fromNote:'Your name shows under the cookie. The note is locked as soon as you send it — only the owner can read it on Dec 25.',note:'Note',notePh:'Write a note to be read on Christmas',
+  drop:'Drop it in the mail',stamp:'Cookie Post · Delivery on 12.25',sent:'Your cookie is in the mail!',sentD:n=>`${n} will crack it open and read your note on Christmas.`,ctaShort:'Make my own tin 🍪',
+  tap:'Tap the cookie to crack it',crack:'Crack the cookie',anon:'Secret Santa',imgMaking:'Making image…',imgSaved:'Image saved!',imgFail:'Couldn’t make the image. Please try again',
+  imgCta:'Bake me a cookie. 🍪',warm:'Please keep it kind 🍪',cantRead:'(This note couldn’t be opened)',newCookies:n=>`${n} new ${n===1?'cookie':'cookies'} arrived!`,
+  gifts:'',coupang:'',see:'',disclose:'',
+  E_NAME:'Name must be 1–12 characters',E_NAME_BAD:'Please choose a different name',E_BAD:'Please use a kind name',E_FAST:'You’re baking too fast! Try again in a minute',
+  E_DAY:'That’s plenty of cookies for today. Come back tomorrow',E_FULL:'This tin is full',E_LOCKED:'Too many wrong tries. Please wait 10 minutes',E_WRONG:'Wrong password',
+  E_NOT_YET:'Cookies open on December 25 at midnight',E_NOT_FOUND:'Tin not found',E_INPUT:'Something’s not right with that input',E_CFG:'Add your Supabase URL and key to config.js',E_NET:'Please try again in a moment',E_CRYPTO:'This browser can’t lock notes. Please use an up-to-date browser'}};
+const t=(k,...a)=>{const v=L[LANG][k]??L.ko[k]??k;return typeof v==='function'?v(...a):v};
+const lbl=(kind,a)=>LANG==='en'?({shape:EN_SHAPE,icing:EN_ICING,spr:EN_SPR}[kind][a[0]]):a[1];
+const who=c=>(!c.from||c.from==='🎅'||c.from==='익명의 산타')?t('anon'):c.from;
+
+/* ---------- 날짜 (사는 곳 기준 12월 25일) ---------- */
+let skew=0; const now=()=>Date.now()+skew;
+const VIEWER_TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul'}catch(e){return 'Asia/Seoul'}})();
+function ymd(ms,tz){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day)}catch(e){const k=new Date(ms+9*36e5);return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate())}}
+const dleft=(tz=VIEWER_TZ)=>Math.max(0,Math.round((Date.UTC(2026,11,25)-ymd(now(),tz))/864e5));
+const isOpen=()=>T&&T.open_at?now()>=Date.parse(T.open_at):dleft()===0;
+
+/* ---------- 암호화: 쪽지는 보내는 사람 기기에서 잠기고, 틴 주인 비밀번호로만 풀려요 ---------- */
+const enc=new TextEncoder(), dec=new TextDecoder(), SUB=window.crypto&&crypto.subtle;
+const b64=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const EC={name:'ECDH',namedCurve:'P-256'}, ITER=250000;
+async function pwBase(pw){return SUB.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits','deriveKey'])}
+async function authOf(pw,salt){return b64(await SUB.deriveBits({name:'PBKDF2',salt:enc.encode(salt+':auth'),iterations:ITER,hash:'SHA-256'},await pwBase(pw),256))}
+async function pwKey(pw,salt){return SUB.deriveKey({name:'PBKDF2',salt:enc.encode(salt+':enc'),iterations:ITER,hash:'SHA-256'},await pwBase(pw),{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(key,obj){const iv=rnd(12);return b64(iv)+'.'+b64(await SUB.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj))))}
+async function unseal(key,box){const [iv,ct]=box.split('.');return JSON.parse(dec.decode(await SUB.decrypt({name:'AES-GCM',iv:ub64(iv)},key,ub64(ct))))}
+async function newTinKeys(pw){
+  const salt=b64(rnd(16)), kp=await SUB.generateKey(EC,true,['deriveKey']);
+  const pub=JSON.stringify(await SUB.exportKey('jwk',kp.publicKey)), priv=await SUB.exportKey('jwk',kp.privateKey);
+  return {salt,pub,priv:await seal(await pwKey(pw,salt),priv),auth:await authOf(pw,salt)};
+}
+async function lockNote(pubJson,msg){
+  const pub=await SUB.importKey('jwk',JSON.parse(pubJson),EC,false,[]), eph=await SUB.generateKey(EC,true,['deriveKey']);
+  const key=await SUB.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
+  return {eph:JSON.stringify(await SUB.exportKey('jwk',eph.publicKey)),box:await seal(key,{m:msg})};
+}
+async function unlockNotes(pw,salt,privBox,list){
+  const priv=await SUB.importKey('jwk',await unseal(await pwKey(pw,salt),privBox),EC,false,['deriveKey']);
+  for(const c of list){try{const k=await SUB.deriveKey({name:'ECDH',public:await SUB.importKey('jwk',JSON.parse(c.eph),EC,false,[])},priv,{name:'AES-GCM',length:256},false,['decrypt']);c.message=(await unseal(k,c.box)).m}catch(e){c.message=t('cantRead')}}
+  return list;
+}
+
+/* 쪽지 욕설 필터 (쪽지는 서버가 못 읽으니 화면에서 거름) */
+const BAD=['씨발','시발','ㅅㅂ','ㅆㅂ','씨바','시바','씹','병신','ㅂㅅ','븅신','빙신','좆','존나','ㅈㄴ','개새끼','개새','개색','새끼','ㅅㄲ','미친놈','미친년','ㅁㅊ','지랄','ㅈㄹ','닥쳐','꺼져','엿먹','엠창','느금','니애미','니미','애미','애비','등신','찐따','뒤져','뒈져','죽어라','죽여','걸레','창녀','보지','자지','섹스','한남','김치녀','틀딱','fuck','shit','bitch','asshole','cunt','dick','slut','whore','retard','nigger','nigga','faggot','killyourself','kys'];
+const clean=s=>{const n=String(s||'').toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-z0-9]/g,'');return !BAD.some(w=>n.includes(w))};
+
+function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2800)}
+const errText=e=>{const m=(e&&e.message)||'';const k=(m.match(/E_[A-Z_]+/)||[])[0];return k?t(k):t('E_NET')};
 async function rpc(fn,args){
-  if(!CFG.supabaseUrl||!CFG.supabaseKey) throw new Error('config.js에 Supabase 주소와 키를 넣어주세요');
+  if(!CFG.supabaseUrl||!CFG.supabaseKey) throw new Error('E_CFG');
   const h={apikey:CFG.supabaseKey,'Content-Type':'application/json'};
   if(CFG.supabaseKey.startsWith('eyJ')) h.Authorization='Bearer '+CFG.supabaseKey;
   const r=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});
   const j=await r.json().catch(()=>null);
-  if(!r.ok) throw new Error((j&&j.message)||'잠시 후 다시 시도해 주세요');
+  if(!r.ok) throw new Error((j&&j.message)||'E_NET');
   return j;
 }
 const tinId=()=>new URLSearchParams(location.search).get('t');
 const shareUrl=id=>location.origin+location.pathname+'?t='+encodeURIComponent(id);
-const myTins=()=>store.get('cp_tins',[]);
+const myTins=()=>store.get('cp_tins2',[]);
+const saveMine=(id,name,pw)=>{const l=myTins().filter(x=>x.id!==id);l.unshift({id,name,pw});store.set('cp_tins2',l)};
 function giftsHTML(){
+  if(LANG!=='ko') return '';
   const g=(CFG.gifts||[]).filter(x=>/^https:\/\//.test(x.url||''));
   if(!g.length&&!CFG.bannerHtml) return '';
-  return `<section class="card gifts"><h2>${g.length?'쿠키와 같이 보내기 좋은 선물':'쿠팡 추천 상품'}</h2>${g.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener sponsored">${esc(x.name)}<span>보러 가기 →</span></a>`).join('')}
-  ${CFG.bannerHtml?`<div class="banner"><iframe title="쿠팡 추천 상품" style="width:100%;max-width:680px;height:${Number(CFG.bannerHeight)||150}px;border:0" srcdoc="${esc('<!DOCTYPE html><html><head><meta charset=utf-8><base target=_blank><style>body{margin:0}</style></head><body>'+CFG.bannerHtml+'</body></html>')}"></iframe></div>`:''}
-  <p class="muted">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></section>`;
+  return `<section class="card gifts"><h2>${g.length?t('gifts'):t('coupang')}</h2>${g.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener sponsored">${esc(x.name)}<span>${t('see')}</span></a>`).join('')}
+  ${CFG.bannerHtml?`<div class="banner"><iframe title="${t('coupang')}" style="width:100%;max-width:680px;height:${Number(CFG.bannerHeight)||150}px;border:0" srcdoc="${esc('<!DOCTYPE html><html><head><meta charset=utf-8><base target=_blank><style>body{margin:0}</style></head><body>'+CFG.bannerHtml+'</body></html>')}"></iframe></div>`:''}
+  <p class="muted">${t('disclose')}</p></section>`;
 }
-function head(){ $('#dday').textContent=isOpen()?'메리 크리스마스! 쿠키를 깨볼 시간이에요':`크리스마스까지 D-${dleft()}`; }
+function head(){
+  document.documentElement.lang=LANG; document.title=t('title');
+  $('#h1').textContent=t('title'); $('#tag').textContent=t('tag'); $('#intro').textContent=t('intro'); $('#foot').textContent=t('footer');
+  $('#lang').textContent=LANG==='ko'?'English':'한국어';
+  const tz=T&&T.tz?T.tz:VIEWER_TZ; $('#dday').textContent=(T?isOpen():dleft(tz)===0)?t('xmas'):t('dday',dleft(tz));
+}
+$('#lang').onclick=()=>{LANG=LANG==='ko'?'en':'ko';store.set('cp_lang',LANG);head();T?renderTin():renderHome()};
 
 /* ---------- 홈 ---------- */
 function renderHome(){
   const mine=myTins();
   app.innerHTML=`
-  <section class="card"><h2>내 쿠키 틴 만들기</h2>
-    <p class="muted">이름이 적힌 쿠키 틴을 만들고 링크를 친구들에게 보내주세요. 친구들은 가입 없이 쿠키를 꾸며 쪽지를 넣을 수 있어요.</p>
+  <section class="card" id="make"><h2>${t('make')}</h2>
+    <p class="muted">${t('makeDesc')}</p>
     <form id="mk"><div class="row">
-      <input id="nm" maxlength="12" placeholder="틴에 적을 이름 (예: 진킴)" aria-label="틴에 적을 이름" style="flex:2 1 200px" required>
-      <input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="비밀번호 숫자 4자리" aria-label="비밀번호 숫자 4자리" style="flex:1 1 150px" required>
-      <button class="btn">틴 만들기</button></div>
-      <p class="muted">비밀번호는 12월 25일에 내 틴을 열 때 필요해요. 꼭 기억해 주세요.</p>
+      <input id="nm" maxlength="12" placeholder="${t('namePh')}" aria-label="${t('namePh')}" style="flex:2 1 200px" required>
+      <input id="pin" type="password" autocomplete="new-password" minlength="6" maxlength="40" placeholder="${t('pwPh')}" aria-label="${t('pwPh')}" style="flex:1 1 170px" required>
+      <input id="pin2" type="password" autocomplete="new-password" maxlength="40" placeholder="${t('pw2Ph')}" aria-label="${t('pw2Ph')}" style="flex:1 1 170px" required>
+      <button class="btn">${t('makeBtn')}</button></div>
+      <p class="muted">${t('pwNote')}</p>
     </form>
   </section>
-  ${mine.length?`<section class="card"><h2>내 틴</h2><div class="tins">${mine.map(t=>`<a class="tinBtn" href="?t=${esc(t.id)}">${tinSVG(0)}${esc(t.name)}<small data-cnt="${esc(t.id)}">확인 중…</small></a>`).join('')}</div></section>`:''}
-  <section class="card demo"><h2>쿠키 깨기 미리 해보기</h2><p class="muted">크리스마스에 이렇게 열려요. 눌러보세요!</p><button class="btn ghost" id="demo">미리 체험하기</button></section>
+  ${mine.length?`<section class="card"><h2>${t('myTins')}</h2><div class="tins">${mine.map(x=>`<a class="tinBtn" href="?t=${esc(x.id)}">${tinSVG(0)}${esc(x.name)}<small data-cnt="${esc(x.id)}">${t('checking')}</small></a>`).join('')}</div></section>`:''}
+  <section class="card demo"><h2>${t('demoT')}</h2><p class="muted">${t('demoD')}</p><button class="btn ghost" id="demo">${t('demoBtn')}</button></section>
   ${giftsHTML()}`;
-  app.querySelectorAll('[data-cnt]').forEach(async el=>{try{const r=await rpc('get_tin',{p_id:el.dataset.cnt});el.textContent=r?`쿠키 ${r.cookies.length}개 도착`:'틴을 찾을 수 없어요'}catch(e){el.textContent=''}});
-  $('#demo').onclick=()=>openCrack({shape:'deer',icing:'none',sprinkle:'snow',seed:4,from:'쿠키우체국',message:'메리 크리스마스!\n이렇게 친구들이 보낸 쪽지를 하나씩 깨서 읽을 수 있어요 🎄'},true);
-  $('#mk').onsubmit=async e=>{e.preventDefault();const name=$('#nm').value.trim(),pin=$('#pin').value.trim();
-    if(!/^\d{4}$/.test(pin)) return toast('비밀번호는 숫자 4자리예요');
-    const b=e.submitter||$('#mk button'); b.disabled=true;
-    try{const id=await rpc('create_tin',{p_name:name,p_pin:pin});
-      const list=myTins().filter(t=>t.id!==id); list.unshift({id,name,pin}); store.set('cp_tins',list);
-      location.href='?t='+encodeURIComponent(id)+'&new=1';
-    }catch(err){toast(err.message);b.disabled=false}};
+  app.querySelectorAll('[data-cnt]').forEach(async el=>{try{const r=await rpc('get_tin',{p_id:el.dataset.cnt});el.textContent=r?t('arrived',r.cookies.length):t('notFound')}catch(e){el.textContent=''}});
+  if(location.hash==='#make'){setTimeout(()=>{$('#make').scrollIntoView({behavior:'smooth',block:'center'});$('#nm').focus({preventScroll:true})},300)}
+  $('#demo').onclick=()=>openCrack({shape:'deer',icing:'none',sprinkle:'snow',seed:4,from:LANG==='ko'?'쿠키우체국':'Cookie Post',message:t('demoMsg')},true);
+  $('#mk').onsubmit=async e=>{e.preventDefault();const name=$('#nm').value.trim(),pw=$('#pin').value;
+    if(pw.length<6) return toast(t('pwShort'));
+    if(pw!==$('#pin2').value){$('#pin2').value='';$('#pin2').focus();return toast(t('pwMismatch'));}
+    if(!clean(name)) return toast(t('E_NAME_BAD'));
+    if(!SUB) return toast(t('E_CRYPTO'));
+    const b=e.submitter||$('#mk button'); b.disabled=true; b.textContent=t('making');
+    try{const k=await newTinKeys(pw);
+      const id=await rpc('create_tin',{p_name:name,p_auth:k.auth,p_salt:k.salt,p_pub:k.pub,p_priv:k.priv,p_tz:VIEWER_TZ});
+      saveMine(id,name,pw); location.href='?t='+encodeURIComponent(id)+'&new=1';
+    }catch(err){toast(errText(err));b.disabled=false;b.textContent=t('makeBtn')}};
 }
 
 /* ---------- 틴 ---------- */
 let T=null, opened=null, justSent=false;
+async function tryOpen(pw,mark){
+  const r=await rpc('open_tin',{p_id:T.id,p_auth:await authOf(pw,T.salt),p_mark:mark||null});
+  if(r.error) return r;
+  opened=await unlockNotes(pw,T.salt,r.priv,r.cookies); return r;
+}
 async function loadTin(){
-  app.innerHTML='<p class="muted">틴을 찾는 중…</p>';
-  try{ T=await rpc('get_tin',{p_id:tinId()}); }catch(err){ app.innerHTML=`<div class="card"><p>${esc(err.message)}</p><a class="btn" href="./">처음으로</a></div>`; return; }
-  if(!T){ app.innerHTML='<div class="card"><h2>틴을 찾을 수 없어요</h2><p class="muted">링크를 다시 확인해 주세요.</p><a class="btn" href="./">내 틴 만들기</a></div>'; return; }
+  app.innerHTML=`<p class="muted">${t('finding')}</p>`;
+  try{ T=await rpc('get_tin',{p_id:tinId()}); }catch(err){ T=null; app.innerHTML=`<div class="card"><p>${esc(errText(err))}</p><a class="btn" href="./">${t('home')}</a></div>`; return; }
+  if(!T){ app.innerHTML=`<div class="card"><h2>${t('notFound')}</h2><p class="muted">${t('checkLink')}</p><a class="btn" href="./">${t('make')}</a></div>`; return; }
   if(T.now) skew=new Date(T.now).getTime()-Date.now();
   head();
-  const mine=myTins().find(t=>t.id===T.id);
-  if(mine&&isOpen()&&mine.pin){ try{const r=await rpc('open_tin',{p_id:T.id,p_pin:mine.pin}); if(!r.error) opened=r.cookies;}catch(e){} }
+  const mine=myTins().find(x=>x.id===T.id);
+  if(mine&&isOpen()&&mine.pw&&SUB){ app.innerHTML=`<p class="muted">${t('unlocking')}</p>`; try{await tryOpen(mine.pw)}catch(e){} }
   renderTin();
 }
 function renderTin(){
-  const mine=myTins().find(t=>t.id===T.id), isNew=new URLSearchParams(location.search).has('new');
-  const list=opened||T.cookies, open=isOpen();
+  const mine=myTins().find(x=>x.id===T.id), isNew=new URLSearchParams(location.search).has('new');
+  const list=opened||T.cookies, open=isOpen(), d=dleft(T.tz);
   const seenKey='cp_seen_'+T.id, seen=store.get(seenKey,null); let newFrom=seen==null?list.length:Math.min(seen,list.length); if(justSent){newFrom=list.length-1;justSent=false}
-  if(mine&&seen!=null&&list.length>seen) toast(`새 쿠키가 ${list.length-seen}개 도착했어요!`);
+  if(mine&&seen!=null&&list.length>seen) toast(t('newCookies',list.length-seen));
   if(mine) store.set(seenKey,list.length);
-  const shelf=list.map(c=>`<button class="ck ${opened&&c.opened?'opened':''}" data-ck="${esc(c.id)}" aria-label="${esc(c.from||'익명의 산타')}님의 쿠키">${cookieSVG(c)}<span class="who">${esc(c.from||'익명의 산타')}</span></button>`).join('');
+  const shelf=list.map(c=>`<button class="ck ${opened&&c.opened?'opened':''}" data-ck="${esc(c.id)}" aria-label="${esc(t('fromCookie',who(c)))}">${cookieSVG(c)}<span class="who">${esc(who(c))}</span></button>`).join('');
   app.innerHTML=`
-  ${mine&&isNew?`<section class="card share"><h2>틴이 만들어졌어요!</h2><p>아래 링크를 친구들에게 보내주세요.</p>
-    <div class="row"><input readonly value="${esc(shareUrl(T.id))}" id="lnk" aria-label="공유 링크"><button class="btn" id="cp">링크 복사</button>${navigator.share?'<button class="btn ghost" id="sh">공유하기</button>':''}</div>
-    <p class="muted">비밀번호 <b>${esc(mine.pin)}</b> 를 꼭 기억해 주세요. 25일에 다른 기기에서 열 때 필요해요.</p></section>`:''}
+  ${mine&&isNew?`<section class="card share"><h2>${t('created')}</h2><p>${t('sendLink')}</p>
+    <div class="row"><input readonly value="${esc(shareUrl(T.id))}" id="lnk" aria-label="${t('copy')}"><button class="btn" id="cp">${t('copy')}</button>${navigator.share?`<button class="btn ghost" id="sh">${t('share')}</button>`:''}</div>
+    <p class="muted">${esc(t('remember',mine.pw))}</p></section>`:''}
   <section class="card">
-    <div class="row" style="justify-content:space-between"><div><h2 class="big">${esc(T.name)}의 쿠키 틴</h2>
-    <p class="muted">${list.length?`쿠키 ${list.length}개가 도착했어요.`:'아직 도착한 쿠키가 없어요.'} ${opened?'쿠키를 눌러 깨보세요!':open?'틴 주인은 비밀번호로 열 수 있어요.':'포장은 12월 25일 0시에 풀려요.'}</p></div>
-    <span class="stamp">${open?'개봉!':'D-'+dleft()}</span></div>
+    <div class="row" style="justify-content:space-between"><div><h2 class="big">${esc(t('tinOf',T.name))}</h2>
+    <p class="muted">${t('status',list.length,!!opened,open)}</p></div>
+    <span class="stamp">${open?t('opened'):'D-'+d}</span></div>
     <div class="jar">${tinFill(list,newFrom)}</div>
-    <p style="text-align:center" class="count">쿠키 ${list.length}개</p>
-    ${list.length?`<h3 style="margin-top:18px">쿠키를 보내준 사람들</h3><p class="muted">${opened?'쿠키를 하나씩 눌러 깨보세요':'쪽지는 12월 25일에 열려요'}</p><div class="shelf">${shelf}</div>`:''}
-    <p class="row" style="margin-top:18px"><button class="btn" id="send">${esc(T.name)}에게 쿠키 보내기</button><button class="btn ghost" id="img">📸 인스타용 이미지 저장</button>
-      ${open&&!opened?'<button class="btn ghost" id="own">내 틴 열기</button>':''}
-      ${mine&&!isNew?'<button class="btn ghost" id="cp2">링크 복사</button>':''}</p>
+    <p style="text-align:center" class="count">${t('count',list.length)}</p>
+    ${list.length?`<h3 style="margin-top:18px">${t('senders')}</h3><p class="muted">${opened?t('tapCrack'):t('lockedNote')}</p><div class="shelf">${shelf}</div>`:''}
+    <p class="row" style="margin-top:18px"><button class="btn" id="send">${esc(t('sendTo',T.name))}</button><button class="btn ghost" id="img">${t('saveImg')}</button>
+      ${open&&!opened?`<button class="btn ghost" id="own">${t('openMine')}</button>`:''}
+      ${mine&&!isNew?`<button class="btn ghost" id="cp2">${t('copy')}</button>`:''}</p>
   </section>
-  <p style="text-align:center"><a href="./" class="muted">나도 쿠키 틴 만들기 →</a></p>
+  ${mine?'':`<section class="card cta"><svg viewBox="0 0 100 100" aria-hidden="true">${cookieSVG({shape:'man',icing:'white',sprinkle:'rainbow',seed:11}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div><h2>${t('ctaT')}</h2><p>${t('ctaD')}</p><a class="btn" href="./#make">${t('ctaBtn')}</a></div></section>`}
   ${giftsHTML()}`;
-  const copy=async()=>{try{await navigator.clipboard.writeText(shareUrl(T.id));toast('링크를 복사했어요')}catch(e){const i=$('#lnk');if(i){i.select();}toast('링크를 길게 눌러 복사해 주세요')}};
+  const copy=async()=>{try{await navigator.clipboard.writeText(shareUrl(T.id));toast(t('copied'))}catch(e){const i=$('#lnk');if(i){i.select();}toast(t('copyManual'))}};
   $('#cp')&&($('#cp').onclick=copy); $('#cp2')&&($('#cp2').onclick=copy);
-  $('#sh')&&($('#sh').onclick=()=>navigator.share({title:'쿠키우체국',text:`${T.name}의 쿠키 틴에 쿠키를 보내주세요 🍪`,url:shareUrl(T.id)}).catch(()=>{}));
+  $('#sh')&&($('#sh').onclick=()=>navigator.share({title:t('title'),text:t('shareText',T.name),url:shareUrl(T.id)}).catch(()=>{}));
   $('#send').onclick=openDecorator;
   $('#img').onclick=saveStory;
   $('#own')&&($('#own').onclick=askPin);
   app.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{
     if(opened){const c=opened.find(x=>x.id===b.dataset.ck); openCrack(c);}
-    else if(mine){const c=list.find(x=>x.id===b.dataset.ck); askHide(c,'쪽지는 25일에 열려요. 이 쿠키가 불편하면 숨길 수 있어요.');}
-    else toast(open?'틴 주인만 쪽지를 열 수 있어요':'아직 포장 중이에요! 25일에 만나요');});
+    else if(mine){const c=list.find(x=>x.id===b.dataset.ck); askHide(c,t('hideAsk'));}
+    else toast(open?t('ownerOnly'):t('wrapped'));});
 }
 async function saveStory(){
-  const b=$('#img'); b.disabled=true; b.textContent='이미지 만드는 중…';
+  const b=$('#img'); b.disabled=true; b.textContent=t('imgMaking');
   try{
     const list=opened||T.cookies, W=1080, H=1920, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
     const x=cv.getContext('2d');
     try{await Promise.all([document.fonts.load('80px Jua'),document.fonts.load('40px "Gowun Dodum"')])}catch(e){}
-    {const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#efe8de');g.addColorStop(1,'#e8dfd2');x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(237,182,190,.35)';for(let i=0;i<0;i++){const r=1;x.beginPath();x.arc(Math.random()*W,Math.random()*H*.7,r,0,7);x.fill()}}
-    x.textAlign='center'; x.fillStyle='#4e5341'; x.font='44px Jua'; x.fillText('쿠키우체국',W/2,140);
-    x.fillStyle='#a8322d'; x.font='96px Jua'; x.fillText(`${T.name}의 쿠키 틴`,W/2,270,W-120);
+    {const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#efe8de');g.addColorStop(1,'#e8dfd2');x.fillStyle=g;x.fillRect(0,0,W,H);}
+    x.textAlign='center'; x.fillStyle='#4e5341'; x.font='44px Jua'; x.fillText(t('title'),W/2,140);
+    x.fillStyle='#a8322d'; x.font='96px Jua'; x.fillText(t('tinOf',T.name),W/2,270,W-120);
     x.font='52px Jua'; x.fillStyle='#3b2f33';
-    x.fillText(isOpen()?`쿠키 ${list.length}개`:`쿠키 ${list.length}개 · D-${dleft()}`,W/2,370,W-120);
+    x.fillText(isOpen()?t('count',list.length):`${t('count',list.length)} · D-${dleft(T.tz)}`,W/2,370,W-120);
     let svg=tinFill(list,list.length); const ih=Math.round(900*(392/360)); svg=svg.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="${ih}" `);
     const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
     const im=new Image(); await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url}); x.drawImage(im,90,420,900,ih); URL.revokeObjectURL(url);
     x.fillStyle='#fbf7f0'; x.beginPath(); x.roundRect(140,1460,800,190,40); x.fill();
-    x.fillStyle='#a8322d'; x.font='50px Jua'; x.fillText('쿠키를 구워주세요. 🍪',W/2,1540,740);
+    x.fillStyle='#a8322d'; x.font='50px Jua'; x.fillText(t('imgCta'),W/2,1540,740);
     x.fillStyle='#7b7077'; x.font='34px "Gowun Dodum"'; x.fillText(shareUrl(T.id).replace(/^https?:\/\//,''),W/2,1610,740);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png')), file=new File([blob],'cookie-tin.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{await navigator.share({files:[file],title:'쿠키우체국'})}catch(e){} }
-    else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cookie-tin.png'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('이미지를 저장했어요!'); }
-  }catch(e){ toast('이미지를 만들지 못했어요. 다시 눌러주세요'); }
-  b.disabled=false; b.textContent='📸 인스타용 이미지 저장';
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{await navigator.share({files:[file],title:t('title')})}catch(e){} }
+    else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cookie-tin.png'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast(t('imgSaved')); }
+  }catch(e){ toast(t('imgFail')); }
+  b.disabled=false; b.textContent=t('saveImg');
 }
 function askHide(c,msg){
-  const mine=myTins().find(t=>t.id===T.id);
-  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>쿠키 숨기기</h2><button class="btn ghost" id="x">닫기</button></div>
-  <div style="text-align:center"><div class="preview" style="max-width:160px">${cookieSVG(c)}</div><p>${esc(c.from||'익명의 산타')}님이 보낸 쿠키</p><p class="muted">${esc(msg)} 숨긴 쿠키는 다시 볼 수 없어요.</p></div>
-  <form id="hf"><div class="row" style="justify-content:center">${mine&&mine.pin?'':'<input id="hp" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" aria-label="비밀번호" style="flex:0 1 180px" required>'}<button class="btn">숨기기</button><button type="button" class="btn ghost" id="hc">그대로 두기</button></div></form>`;
+  const mine=myTins().find(x=>x.id===T.id);
+  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${t('hideT')}</h2><button class="btn ghost" id="x">${t('close')}</button></div>
+  <div style="text-align:center"><div class="preview" style="max-width:160px">${cookieSVG(c)}</div><p>${esc(t('fromCookie',who(c)))}</p><p class="muted">${esc(msg)} ${t('hideWarn')}</p></div>
+  <form id="hf"><div class="row" style="justify-content:center">${mine&&mine.pw?'':`<input id="hp" type="password" placeholder="${t('pw')}" aria-label="${t('pw')}" style="flex:0 1 200px" required>`}<button class="btn">${t('hideBtn')}</button><button type="button" class="btn ghost" id="hc">${t('keep')}</button></div></form>`;
   modal.hidden=false; $('#x').onclick=close; $('#hc').onclick=close;
-  $('#hf').onsubmit=async e=>{e.preventDefault(); const pin=mine&&mine.pin?mine.pin:$('#hp').value.trim();
-    try{const r=await rpc('hide_cookie',{p_id:T.id,p_pin:pin,p_cookie:c.id}); if(r.error) return toast(r.error);
+  $('#hf').onsubmit=async e=>{e.preventDefault(); const pw=mine&&mine.pw?mine.pw:$('#hp').value;
+    try{const r=await rpc('hide_cookie',{p_id:T.id,p_auth:await authOf(pw,T.salt),p_cookie:c.id}); if(r.error) return toast(t(r.error));
       T.cookies=T.cookies.filter(x=>x.id!==c.id); if(opened) opened=opened.filter(x=>x.id!==c.id);
-      const l=myTins().filter(t=>t.id!==T.id); l.unshift({id:T.id,name:T.name,pin}); store.set('cp_tins',l); store.set('cp_seen_'+T.id,(opened||T.cookies).length);
-      close(); renderTin(); toast('쿠키를 숨겼어요');
-    }catch(err){toast(err.message)}};
+      saveMine(T.id,T.name,pw); store.set('cp_seen_'+T.id,(opened||T.cookies).length);
+      close(); renderTin(); toast(t('hidden'));
+    }catch(err){toast(errText(err))}};
 }
 function askPin(){
-  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>내 틴 열기</h2><button class="btn ghost" id="x">닫기</button></div>
-  <form id="pf"><p class="muted">틴을 만들 때 정한 비밀번호 4자리를 넣어주세요.</p><div class="row"><input id="pp" inputmode="numeric" maxlength="4" style="flex:1 1 140px" aria-label="비밀번호" required><button class="btn">열기</button></div></form>`;
+  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${t('openT')}</h2><button class="btn ghost" id="x">${t('close')}</button></div>
+  <form id="pf"><p class="muted">${t('openD')}</p><div class="row"><input id="pp" type="password" style="flex:1 1 160px" aria-label="${t('pw')}" required><button class="btn" id="pgo">${t('openBtn')}</button></div></form>`;
   modal.hidden=false; $('#x').onclick=close; $('#pp').focus();
-  $('#pf').onsubmit=async e=>{e.preventDefault();const pin=$('#pp').value.trim();
-    try{const r=await rpc('open_tin',{p_id:T.id,p_pin:pin}); if(r.error) return toast(r.error);
-      opened=r.cookies; const l=myTins().filter(t=>t.id!==T.id); l.unshift({id:T.id,name:T.name,pin}); store.set('cp_tins',l); close(); renderTin(); toast('틴이 열렸어요!');
-    }catch(err){toast(err.message)}};
+  $('#pf').onsubmit=async e=>{e.preventDefault();const pw=$('#pp').value;$('#pgo').disabled=true;$('#pgo').textContent=t('unlocking');
+    try{const r=await tryOpen(pw); if(r.error){$('#pgo').disabled=false;$('#pgo').textContent=t('openBtn');return toast(t(r.error));}
+      saveMine(T.id,T.name,pw); close(); renderTin(); toast(t('openedToast'));
+    }catch(err){$('#pgo').disabled=false;$('#pgo').textContent=t('openBtn');toast(errText(err))}};
 }
 function openDecorator(){
   const c={shape:'man',icing:'white',sprinkle:'rainbow',seed:Math.floor(Math.random()*1e6)};
-  const opt=(arr,key,fn)=>arr.map(a=>`<button type="button" class="opt ${key==='icing'?'sw':''}" data-k="${key}" data-v="${a[0]}" aria-pressed="${c[key]===a[0]}" aria-label="${a[1]}" title="${a[1]}" ${key==='icing'?`style="background:${a[2]||'repeating-linear-gradient(45deg,#d49a5c 0 6px,#e8c193 6px 12px)'}"`:''}>${fn?fn(a):''}</button>`).join('');
-  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${esc(T.name)}에게 보낼 쿠키 굽기</h2><button class="btn ghost" id="x">닫기</button></div>
+  const opt=(arr,key,kind,fn)=>arr.map(a=>`<button type="button" class="opt ${key==='icing'?'sw':''}" data-k="${key}" data-v="${a[0]}" aria-pressed="${c[key]===a[0]}" aria-label="${lbl(kind,a)}" title="${lbl(kind,a)}" ${key==='icing'?`style="background:${a[2]||'repeating-linear-gradient(45deg,#d49a5c 0 6px,#e8c193 6px 12px)'}"`:''}>${fn?fn(a):''}</button>`).join('');
+  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${esc(t('bakeFor',T.name))}</h2><button class="btn ghost" id="x">${t('close')}</button></div>
   <form class="dec" id="df"><div><div class="preview" id="pvw"></div></div><div>
-   <label class="lb">쿠키 모양</label><div class="opts">${opt(SHAPES,'shape',a=>cookieSVG({shape:a[0],icing:'none'})+a[1])}</div>
-   <label class="lb">아이싱 색</label><div class="opts">${opt(ICINGS,'icing')}</div>
-   <label class="lb">스프링클</label><div class="opts">${opt(SPRINKLES,'sprinkle',a=>a[1])}</div>
-   <label class="lb" for="fr">보내는 사람</label><input id="fr" maxlength="12" placeholder="이름 또는 별명 (비워두면 익명의 산타)"><p class="muted">이름은 쿠키 아래에 바로 보여요. 쪽지는 25일에 틴 주인만 읽을 수 있어요.</p>
-   <label class="lb" for="ms" style="margin-top:12px">쪽지</label><textarea id="ms" maxlength="300" placeholder="크리스마스에 읽을 쪽지를 써주세요" required></textarea>
-   <p class="muted" id="cnt">0 / 300</p><button class="btn" id="go">우체국에 맡기기</button>
+   <label class="lb">${t('shape')}</label><div class="opts">${opt(SHAPES,'shape','shape',a=>cookieSVG({shape:a[0],icing:'none'})+lbl('shape',a))}</div>
+   <label class="lb">${t('icing')}</label><div class="opts">${opt(ICINGS,'icing','icing')}</div>
+   <label class="lb">${t('spr')}</label><div class="opts">${opt(SPRINKLES,'sprinkle','spr',a=>lbl('spr',a))}</div>
+   <label class="lb" for="fr">${t('from')}</label><input id="fr" maxlength="12" placeholder="${t('fromPh')}"><p class="muted">${t('fromNote')}</p>
+   <label class="lb" for="ms" style="margin-top:12px">${t('note')}</label><textarea id="ms" maxlength="300" placeholder="${t('notePh')}" required></textarea>
+   <p class="muted" id="cnt">0 / 300</p><button class="btn" id="go">${t('drop')}</button>
   </div></form>`;
   const draw=()=>{$('#pvw').innerHTML=cookieSVG(c);sheet.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',c[b.dataset.k]===b.dataset.v))};
   draw(); modal.hidden=false; $('#x').onclick=close;
   sheet.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{c[b.dataset.k]=b.dataset.v;if(b.dataset.k==='sprinkle')c.seed=Math.floor(Math.random()*1e6);draw()});
   $('#ms').oninput=e=>{$('#cnt').textContent=e.target.value.length+' / 300'};
-  $('#df').onsubmit=async e=>{e.preventDefault();const msg=$('#ms').value.trim();if(!msg)return;$('#go').disabled=true;
-    try{await rpc('send_cookie',{p_tin:T.id,p_shape:c.shape,p_icing:c.icing,p_sprinkle:c.sprinkle,p_seed:c.seed,p_from:$('#fr').value.trim(),p_message:msg});
-      T.cookies.push({id:'new'+c.seed,...c});justSent=true;
-      sheet.innerHTML=`<div style="text-align:center"><div class="preview">${cookieSVG(c)}</div><p class="stamp" style="margin-top:16px">쿠키우체국 · 12.25 배달 예정</p><h2 style="margin-top:12px">쿠키를 우체국에 맡겼어요!</h2><p class="muted">${esc(T.name)}님은 크리스마스에 이 쿠키를 깨서 쪽지를 읽게 돼요.</p><p class="row" style="justify-content:center"><button class="btn" id="ok">확인</button><a class="btn ghost" href="./">나도 틴 만들기</a></p></div>`;
+  $('#df').onsubmit=async e=>{e.preventDefault();const msg=$('#ms').value.trim(),from=$('#fr').value.trim();if(!msg)return;
+    if(!clean(msg)||!clean(from)) return toast(t('warm'));
+    if(!SUB) return toast(t('E_CRYPTO'));
+    $('#go').disabled=true;
+    try{const lk=await lockNote(T.pub,msg);
+      await rpc('send_cookie',{p_tin:T.id,p_shape:c.shape,p_icing:c.icing,p_sprinkle:c.sprinkle,p_seed:c.seed,p_from:from,p_eph:lk.eph,p_box:lk.box});
+      T.cookies.push({id:'new'+c.seed,...c,from:from||'🎅'});justSent=true;
+      sheet.innerHTML=`<div style="text-align:center"><div class="preview">${cookieSVG(c)}</div><p class="stamp" style="margin-top:16px">${t('stamp')}</p><h2 style="margin-top:12px">${t('sent')}</h2><p class="muted">${esc(t('sentD',T.name))}</p><p class="row" style="justify-content:center"><a class="btn" href="./#make">${t('ctaShort')}</a><button class="btn ghost" id="ok">${t('close')}</button></p></div>`;
       $('#ok').onclick=close; renderTin();
-    }catch(err){toast(err.message);$('#go').disabled=false}};
+    }catch(err){toast(errText(err));$('#go').disabled=false}};
 }
 let actx;
 function crunch(){try{actx=actx||new AudioContext();const n=actx.sampleRate*.35,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)*(Math.random()<.3?1:.3)}
   const s=actx.createBufferSource(),f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.8;s.buffer=b;s.connect(f).connect(actx.destination);s.start()}catch(e){}}
 function openCrack(c,demo){
-  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${esc(c.from)}님이 보낸 쿠키</h2><button class="btn ghost" id="x">닫기</button></div>
-   <div class="crack" id="cr" role="button" tabindex="0" aria-label="쿠키 깨기"><div class="h l">${cookieSVG(c)}</div><div class="h r">${cookieSVG(c)}</div></div>
-   <p class="muted" id="hint" style="text-align:center">${c.opened?'':'쿠키를 톡 눌러 깨보세요'}</p><div id="nt"></div>`;
+  sheet.innerHTML=`<div class="row" style="justify-content:space-between"><h2>${esc(t('fromCookie',who(c)))}</h2><button class="btn ghost" id="x">${t('close')}</button></div>
+   <div class="crack" id="cr" role="button" tabindex="0" aria-label="${t('crack')}"><div class="h l">${cookieSVG(c)}</div><div class="h r">${cookieSVG(c)}</div></div>
+   <p class="muted" id="hint" style="text-align:center">${c.opened?'':t('tap')}</p><div id="nt"></div>`;
   modal.hidden=false; $('#x').onclick=close;
-  const show=()=>{$('#cr').classList.add('done');$('#hint').textContent='';const n=document.createElement('div');n.className='note';n.textContent=c.message;const b=document.createElement('b');b.textContent='- '+c.from;n.append(b);$('#nt').replaceChildren(n);
-    if(!demo&&myTins().some(t=>t.id===T.id)){const h=document.createElement('button');h.className='btn ghost';h.style.cssText='display:block;margin:18px auto 0;font-size:16px;min-height:40px;padding:6px 16px';h.textContent='이 쿠키 숨기기';h.onclick=()=>askHide(c,'이 쿠키를 틴에서 숨길까요?');$('#nt').append(h)}};
+  const show=()=>{$('#cr').classList.add('done');$('#hint').textContent='';const n=document.createElement('div');n.className='note';n.textContent=c.message||'';const b=document.createElement('b');b.textContent='- '+who(c);n.append(b);$('#nt').replaceChildren(n);
+    if(!demo&&myTins().some(x=>x.id===T.id)){const h=document.createElement('button');h.className='btn ghost';h.style.cssText='display:block;margin:18px auto 0;font-size:16px;min-height:40px;padding:6px 16px';h.textContent=t('hideT');h.onclick=()=>askHide(c,t('hideAsk2'));$('#nt').append(h)}};
   if(c.opened){show();return}
-  const go=()=>{if($('#cr').classList.contains('done'))return;crunch();show();if(demo)return;c.opened=true;
-    const mine=myTins().find(t=>t.id===T.id); if(mine&&mine.pin) rpc('open_tin',{p_id:T.id,p_pin:mine.pin,p_mark:c.id}).catch(()=>{}); renderTin()};
+  const go=async()=>{if($('#cr').classList.contains('done'))return;crunch();show();if(demo)return;c.opened=true;
+    const mine=myTins().find(x=>x.id===T.id); if(mine&&mine.pw) authOf(mine.pw,T.salt).then(a=>rpc('open_tin',{p_id:T.id,p_auth:a,p_mark:c.id})).catch(()=>{}); renderTin()};
   $('#cr').onclick=go; $('#cr').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
 }
 function close(){modal.hidden=true;sheet.innerHTML=''}
